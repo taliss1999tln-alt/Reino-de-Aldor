@@ -1,0 +1,1885 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>RPG Medieval — Reino de Aldor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#14100c; --bg2:#1d1710; --panel:#241b12; --panel2:#2e2216;
+  --ink:#f2e6cf; --muted:#c9b48d; --faint:#9b8663;
+  --gold:#d9a441; --gold2:#f0c66a; --red:#b3402e; --red2:#d95f43;
+  --teal:#2e7d74; --teal2:#45b3a4; --purple:#7a5aa6; --green:#6f9a4a;
+  --parch:#e8d5a8; --parch2:#d9bf85; --parch-ink:#3a2a16;
+  --line:#4a3820; --shadow:0 18px 44px rgba(0,0,0,.5);
+  --bottom-pad:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:
+  radial-gradient(1100px 520px at 50% -120px,rgba(217,164,65,.16),transparent 60%),
+  radial-gradient(800px 500px at 110% 30%,rgba(46,125,116,.12),transparent 60%),
+  linear-gradient(180deg,var(--bg2),var(--bg) 340px);
+  color:var(--ink);font-family:Alegreya,Georgia,serif;font-size:17px;line-height:1.5;
+  padding-bottom:calc(96px + var(--bottom-pad));}
+h1,h2,h3,.display{font-family:Cinzel,Georgia,serif;line-height:1.15;margin:0}
+button,input,select{font:inherit}
+button{min-height:42px;cursor:pointer}
+.wrap{max-width:1160px;margin:0 auto;padding:0 16px}
+.muted{color:var(--muted)} .small{font-size:.9rem} .center{text-align:center}
+.gold{color:var(--gold2)}
+/* ---------- HUD ---------- */
+.hud{position:sticky;top:0;z-index:40;background:linear-gradient(180deg,rgba(20,15,9,.97),rgba(20,15,9,.92));
+  border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+.hud-in{max-width:1160px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.hud-hero{display:flex;align-items:center;gap:10px;min-width:0}
+.avatar{width:44px;height:44px;flex:0 0 44px;border-radius:50%;display:grid;place-items:center;
+  font-family:Cinzel,serif;font-weight:900;font-size:1.15rem;color:#1c1308;
+  background:radial-gradient(circle at 32% 28%,var(--gold2),var(--gold) 62%,#9a6d22);
+  border:2px solid #6e4f18;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.hud-name{font-family:Cinzel,serif;font-weight:700;font-size:1.02rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.hud-sub{font-size:.82rem;color:var(--muted);white-space:nowrap}
+.rank-badge{display:inline-grid;place-items:center;min-width:34px;height:26px;padding:0 7px;border-radius:6px;
+  background:linear-gradient(180deg,#3a2a14,#241a0d);border:1px solid var(--gold);color:var(--gold2);
+  font-family:Cinzel,serif;font-weight:900;font-size:.86rem;vertical-align:middle}
+.hud-bars{flex:1 1 220px;min-width:180px;display:grid;gap:4px}
+.bar{height:13px;border-radius:8px;background:#120d08;border:1px solid var(--line);overflow:hidden;position:relative}
+.bar>i{display:block;height:100%;border-radius:8px;transition:width .5s ease}
+.bar.hp>i{background:linear-gradient(90deg,#8c2b1d,var(--red2))}
+.bar.en>i{background:linear-gradient(90deg,#1f5a52,var(--teal2))}
+.bar.xp{height:8px}.bar.xp>i{background:linear-gradient(90deg,#8a6420,var(--gold2))}
+.bar span{position:absolute;inset:0;display:grid;place-items:center;font-size:.68rem;font-weight:700;letter-spacing:.04em;color:#fff;text-shadow:0 1px 3px #000}
+.hud-res{display:flex;gap:8px;flex-wrap:wrap}
+.res{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px 11px;font-size:.92rem;white-space:nowrap}
+.res b{color:var(--gold2)}
+/* ---------- Nav ---------- */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:50;padding:8px 10px calc(10px + var(--bottom-pad));
+  background:linear-gradient(0deg,rgba(16,12,8,.98),rgba(16,12,8,.9));border-top:1px solid var(--line)}
+.nav-in{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.nav button{background:transparent;border:1px solid transparent;color:var(--muted);border-radius:12px;
+  padding:7px 2px 6px;font-size:.8rem;font-weight:700;line-height:1.15;min-height:52px}
+.nav button .ic{display:block;font-size:1.18rem;margin-bottom:2px;color:var(--faint)}
+.nav button.on{background:var(--panel2);border-color:var(--gold);color:var(--gold2)}
+.nav button.on .ic{color:var(--gold2)}
+.nav button .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red2);margin-left:4px;vertical-align:2px}
+/* ---------- Generic ---------- */
+main{padding-top:18px}
+.panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
+  border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:820px){.g3{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.g2,.g3{grid-template-columns:1fr}}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:26px 0 12px}
+.sec-head h2{font-size:1.45rem;color:var(--gold2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;
+  border:1px solid var(--gold);background:linear-gradient(180deg,#3d2c13,#2a1e0e);color:var(--gold2);
+  padding:10px 18px;font-weight:700;text-decoration:none;transition:transform .12s,filter .12s}
+.btn:hover{filter:brightness(1.18)} .btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#2a1c07;border-color:#8a6420}
+.btn.teal{background:linear-gradient(180deg,#25685e,#17463f);border-color:var(--teal2);color:#c9f2ea}
+.btn.danger{background:linear-gradient(180deg,#7c2a1c,#571c11);border-color:var(--red2);color:#ffd9cf}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--muted)}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.btn.big{font-size:1.12rem;padding:14px 28px;border-radius:14px}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap}
+.chip{display:inline-block;padding:2px 10px;border-radius:999px;border:1px solid var(--line);
+  background:rgba(0,0,0,.25);font-size:.84rem;color:var(--muted)}
+.chip.gold{border-color:var(--gold);color:var(--gold2)}
+.tag{font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+.meter{height:9px;border-radius:6px;background:#120d08;border:1px solid var(--line);overflow:hidden}
+.meter>i{display:block;height:100%;background:linear-gradient(90deg,#8a6420,var(--gold2));transition:width .5s}
+.meter.teal>i{background:linear-gradient(90deg,#1f5a52,var(--teal2))}
+.meter.rose>i{background:linear-gradient(90deg,#8c2b4d,#e06a93)}
+.toast-wrap{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:200;display:grid;gap:8px;width:min(480px,92vw)}
+.toast{background:linear-gradient(180deg,#33260f,#241a0b);border:1px solid var(--gold);color:var(--ink);
+  border-radius:12px;padding:11px 16px;box-shadow:var(--shadow);text-align:center;font-weight:700;
+  animation:toastIn .3s ease}
+@keyframes toastIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1}}
+/* ---------- Creation ---------- */
+.hero{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow)}
+.hero img{width:100%;height:min(52vh,460px);object-fit:cover;display:block}
+.hero-cap{position:absolute;inset:auto 0 0 0;padding:56px 22px 18px;text-align:center;
+  background:linear-gradient(0deg,rgba(12,9,5,.94),rgba(12,9,5,.55) 55%,transparent)}
+.hero-cap h1{font-size:clamp(1.9rem,5.4vw,3.2rem);font-weight:900;color:#f7e8c4;text-shadow:0 3px 18px #000}
+.hero-cap p{margin:6px auto 0;max-width:640px;color:#e6d3ab;font-size:1.05rem}
+.pick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:820px){.pick-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.pick-grid{grid-template-columns:1fr}}
+.pick{text-align:left;background:linear-gradient(180deg,var(--panel2),var(--panel));border:2px solid var(--line);
+  border-radius:14px;padding:14px;color:var(--ink);width:100%}
+.pick:hover{border-color:var(--faint)}
+.pick.on{border-color:var(--gold);background:linear-gradient(180deg,#3a2a13,#2a1e0f);box-shadow:0 0 0 1px var(--gold),var(--shadow)}
+.pick .p-ic{font-size:1.7rem;line-height:1}
+.pick h3{font-size:1.08rem;margin:6px 0 2px;color:var(--gold2)}
+.pick .role{color:var(--teal2);font-weight:700;font-size:.92rem}
+.pick p{margin:6px 0 0;color:var(--muted);font-size:.94rem}
+.pick .bonus{margin-top:8px;font-size:.88rem;color:var(--gold2);font-weight:700}
+.name-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.name-row input{flex:1 1 240px;background:#120d08;border:2px solid var(--line);border-radius:12px;
+  color:var(--ink);padding:12px 16px;font-size:1.15rem;font-family:Cinzel,serif;font-weight:700}
+.name-row input:focus{outline:none;border-color:var(--gold)}
+.suggest{background:transparent;border:1px dashed var(--faint);color:var(--muted);border-radius:999px;padding:6px 14px;min-height:38px}
+.suggest:hover{color:var(--gold2);border-color:var(--gold)}
+.guild-card{background:
+  radial-gradient(300px 140px at 15% 0%,rgba(150,105,40,.35),transparent 70%),
+  radial-gradient(260px 160px at 90% 100%,rgba(150,105,40,.3),transparent 70%),
+  linear-gradient(160deg,var(--parch),var(--parch2));
+  color:var(--parch-ink);border-radius:14px;padding:20px;border:1px solid #a8843f;box-shadow:var(--shadow);position:relative}
+.guild-card h3{color:#5c3d12}
+.seal{position:absolute;right:16px;top:14px;width:64px;height:64px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#d95f43,#8c2b1d 70%);color:#ffe9d9;display:grid;place-items:center;
+  font-family:Cinzel,serif;font-weight:900;font-size:1.5rem;border:3px double rgba(255,233,217,.7);
+  transform:rotate(10deg);box-shadow:0 6px 16px rgba(0,0,0,.35)}
+/* ---------- Map ---------- */
+.map{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);
+  aspect-ratio:16/10;min-height:340px;background:#0e0a06}
+.map>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.92) brightness(.86)}
+.map::after{content:"";position:absolute;inset:0;background:radial-gradient(90% 90% at 50% 45%,transparent 55%,rgba(10,7,4,.55));pointer-events:none}
+.pin{position:absolute;z-index:3;transform:translate(-50%,-100%);background:none;border:none;padding:0;
+  display:flex;flex-direction:column;align-items:center;gap:2px;min-width:44px;min-height:44px}
+.pin .dotp{width:34px;height:34px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);
+  background:linear-gradient(180deg,var(--gold2),var(--gold));border:2px solid #5c3d12;
+  display:grid;place-items:center;box-shadow:0 6px 14px rgba(0,0,0,.55)}
+.pin .dotp i{transform:rotate(45deg);font-style:normal;font-size:.95rem;color:#2a1c07;font-weight:900}
+.pin .lbl{background:rgba(16,11,6,.88);border:1px solid var(--line);color:var(--ink);border-radius:8px;
+  padding:2px 9px;font-size:.8rem;font-weight:700;white-space:nowrap;font-family:Cinzel,serif}
+.pin.here .dotp{background:linear-gradient(180deg,#7fe0d0,var(--teal));border-color:#0f3a34}
+.pin.here .lbl{border-color:var(--teal2);color:#c9f2ea}
+.pin.secret .dotp{background:radial-gradient(circle at 35% 30%,#b79ae0,var(--purple) 70%);border-color:#3c2a5c;
+  border-radius:50%;animation:pulse 1.8s ease-in-out infinite}
+.pin.secret .dotp i{transform:none;color:#fff;font-family:Cinzel,serif}
+.pin.secret .lbl{border-color:var(--purple);color:#ddcffb}
+.pin.found .dotp{background:linear-gradient(180deg,#c9a7ef,#8a68c4);border-color:#3c2a5c}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(160,120,230,.55)}50%{box-shadow:0 0 0 13px rgba(160,120,230,0)}}
+@media(max-width:640px){.map{aspect-ratio:4/5;min-height:430px}.pin .lbl{font-size:.7rem;padding:1px 6px}}
+.region-card{text-align:left;width:100%;background:linear-gradient(180deg,var(--panel2),var(--panel));
+  border:1px solid var(--line);border-radius:14px;padding:15px;color:var(--ink)}
+.region-card:hover{border-color:var(--gold)}
+.region-card h3{color:var(--gold2);font-size:1.05rem}
+.region-card p{margin:5px 0 0;color:var(--muted);font-size:.94rem}
+/* ---------- Village / spots ---------- */
+.spot-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:820px){.spot-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:500px){.spot-grid{grid-template-columns:1fr}}
+.spot{text-align:left;width:100%;background:linear-gradient(180deg,var(--panel2),var(--panel));
+  border:1px solid var(--line);border-radius:14px;padding:15px;color:var(--ink)}
+.spot:hover{border-color:var(--gold)}
+.spot.on{border-color:var(--teal2);box-shadow:0 0 0 1px var(--teal2)}
+.spot .s-ic{font-size:1.55rem}
+.spot h3{font-size:1.05rem;color:var(--gold2);margin:5px 0 3px}
+.spot p{margin:0;color:var(--muted);font-size:.93rem}
+.npc-row{display:flex;align-items:center;gap:12px;padding:11px 12px;border:1px solid var(--line);
+  border-radius:12px;background:rgba(0,0,0,.22)}
+.npc-av{width:48px;height:48px;flex:0 0 48px;border-radius:50%;display:grid;place-items:center;
+  font-family:Cinzel,serif;font-weight:900;font-size:1.15rem;color:#fff;border:2px solid rgba(255,255,255,.25)}
+.npc-row .grow{flex:1;min-width:0}
+.hearts{color:#e06a93;letter-spacing:2px;font-size:.9rem}
+/* ---------- Missions posters ---------- */
+.poster{background:
+  radial-gradient(220px 110px at 12% 0%,rgba(150,105,40,.4),transparent 70%),
+  radial-gradient(200px 130px at 95% 100%,rgba(150,105,40,.35),transparent 70%),
+  linear-gradient(165deg,var(--parch),var(--parch2));
+  color:var(--parch-ink);border-radius:6px;padding:18px 18px 15px;position:relative;
+  border:1px solid #a8843f;box-shadow:0 14px 30px rgba(0,0,0,.45);
+  clip-path:polygon(0 1.5%,3% 0,97% .8%,100% 3%,99.4% 96%,96% 100%,3% 99.2%,0 97%)}
+.poster::before{content:"";position:absolute;top:8px;left:50%;transform:translateX(-50%);
+  width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8a8a8a,#3d3d3d);
+  box-shadow:0 3px 6px rgba(0,0,0,.5)}
+.poster .tag{display:block;padding-right:54px}
+.poster h3{color:#54380f;font-size:1.14rem;margin-top:8px}
+.poster p{margin:7px 0;color:#5c4520;font-size:.96rem}
+.poster .rew{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.poster .rew span{background:rgba(92,61,18,.14);border:1px solid rgba(92,61,18,.45);border-radius:999px;
+  padding:2px 10px;font-size:.85rem;font-weight:700;color:#54380f}
+.poster .btn{width:100%}
+.poster .rank-req{position:absolute;top:14px;right:14px;font-family:Cinzel,serif;font-weight:900;
+  border:2px solid #8c2b1d;color:#8c2b1d;border-radius:8px;padding:2px 9px;transform:rotate(6deg);background:rgba(255,244,220,.5)}
+/* ---------- Overlay / modal ---------- */
+.overlay{position:fixed;inset:0;z-index:100;background:rgba(8,6,3,.78);backdrop-filter:blur(4px);
+  display:flex;align-items:flex-end;justify-content:center;padding:14px 12px calc(14px + var(--bottom-pad));
+  overflow-y:auto}
+@media(min-width:700px){.overlay{align-items:center}}
+.sheet{background:linear-gradient(180deg,#2c2114,#1f170e);border:1px solid var(--gold);border-radius:18px;
+  width:min(680px,100%);max-height:92vh;overflow-y:auto;padding:22px;box-shadow:var(--shadow);
+  animation:sheetIn .28s ease;margin:auto}
+.sheet.wide{width:min(880px,100%)}
+@keyframes sheetIn{from{opacity:0;transform:translateY(18px)}to{opacity:1}}
+.sheet h2{color:var(--gold2);font-size:1.5rem;margin-bottom:6px}
+.sheet .close-x{float:right;background:transparent;border:1px solid var(--line);color:var(--muted);
+  border-radius:10px;width:42px;height:42px;font-size:1.1rem}
+/* travel */
+.travel-road{position:relative;height:120px;border-radius:14px;overflow:hidden;border:1px solid var(--line);margin:14px 0}
+.travel-road img{width:100%;height:100%;object-fit:cover;filter:brightness(.75)}
+.travel-track{position:absolute;left:6%;right:6%;bottom:26px;height:4px;border-radius:4px;
+  background:repeating-linear-gradient(90deg,var(--gold2) 0 12px,transparent 12px 22px);opacity:.9}
+.travel-token{position:absolute;bottom:34px;left:6%;font-size:2rem;transform:translateX(-50%);
+  filter:drop-shadow(0 4px 6px rgba(0,0,0,.7));transition:left .3s linear}
+.travel-flag{position:absolute;bottom:30px;right:4%;font-size:1.5rem}
+/* ---------- Combat ---------- */
+.arena{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);margin:12px 0;
+  background:radial-gradient(600px 260px at 50% -60px,rgba(217,164,65,.28),transparent 65%),
+  linear-gradient(180deg,#33241a,#1c130c 70%)}
+.arena-floor{position:absolute;left:8%;right:8%;bottom:16px;height:44px;border-radius:50%;
+  background:radial-gradient(ellipse at center,rgba(217,164,65,.3),transparent 70%)}
+.fighters{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:8px;padding:26px 16px 30px}
+.fighter{text-align:center;min-width:0}
+.fighter .fig{width:104px;height:104px;margin:0 auto;border-radius:50%;display:grid;place-items:center;
+  font-size:3.1rem;background:radial-gradient(circle at 35% 28%,#4a3820,#241a0d 75%);
+  border:3px solid var(--line);box-shadow:0 14px 30px rgba(0,0,0,.55);position:relative}
+.fighter.me .fig{border-color:var(--teal2)}
+.fighter.foe .fig{border-color:var(--red2)}
+.fighter.turn .fig{box-shadow:0 0 0 4px rgba(240,198,106,.5),0 14px 30px rgba(0,0,0,.55)}
+.fighter.low .fig{animation:lowPulse 1s ease-in-out infinite}
+@keyframes lowPulse{0%,100%{box-shadow:0 0 0 0 rgba(217,95,67,.0)}50%{box-shadow:0 0 0 9px rgba(217,95,67,.45)}}
+.fighter .fname{font-family:Cinzel,serif;font-weight:700;margin-top:9px;font-size:1rem;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fighter .fsub{font-size:.83rem;color:var(--muted)}
+.fighter .bar{margin-top:7px}
+.vs{font-family:Cinzel,serif;font-weight:900;font-size:1.7rem;color:var(--gold2);
+  width:62px;height:62px;border-radius:50%;display:grid;place-items:center;align-self:center;
+  background:radial-gradient(circle at 35% 30%,#7c2a1c,#47150c);border:2px solid var(--gold);
+  box-shadow:0 10px 24px rgba(0,0,0,.6)}
+@media(max-width:560px){.fighter .fig{width:80px;height:80px;font-size:2.4rem}.vs{width:48px;height:48px;font-size:1.25rem}
+  .fighters{padding:20px 10px 24px}}
+.shake{animation:shake .45s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}45%{transform:translateX(8px)}70%{transform:translateX(-5px)}}
+.lunge-r{animation:lungeR .45s ease}.lunge-l{animation:lungeL .45s ease}
+@keyframes lungeR{40%{transform:translateX(26px) scale(1.06)}}
+@keyframes lungeL{40%{transform:translateX(-26px) scale(1.06)}}
+.dmg-float{position:absolute;top:-8px;right:-4px;font-family:Cinzel,serif;font-weight:900;font-size:1.35rem;
+  color:#ffb59d;text-shadow:0 2px 8px #000;animation:floatUp 1s ease forwards;pointer-events:none}
+.dmg-float.heal{color:#a8e6a1}
+@keyframes floatUp{to{transform:translateY(-42px);opacity:0}}
+.hand{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+@media(max-width:640px){.hand{grid-template-columns:1fr 1fr}}
+.pcard{text-align:left;border-radius:14px;padding:12px;color:var(--ink);position:relative;min-height:128px;
+  border:2px solid var(--line);background:linear-gradient(180deg,#33261a,#211810);width:100%}
+.pcard:hover:not(:disabled){border-color:var(--gold);transform:translateY(-3px)}
+.pcard:disabled{opacity:.42;cursor:not-allowed}
+.pcard .pc-ic{font-size:1.6rem}
+.pcard h4{margin:5px 0 3px;font-family:Cinzel,serif;font-size:.98rem;color:var(--gold2)}
+.pcard p{margin:0;font-size:.85rem;color:var(--muted);line-height:1.35}
+.pcard .cost{position:absolute;top:9px;right:9px;width:30px;height:30px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#7fe0d0,#1f5a52);color:#06231f;font-weight:900;
+  display:grid;place-items:center;font-size:.92rem;border:2px solid rgba(255,255,255,.4)}
+.pcard.atk{border-top:5px solid var(--red2)} .pcard.skill{border-top:5px solid var(--gold)}
+.pcard.def{border-top:5px solid var(--teal2)} .pcard.spec{border-top:5px solid var(--purple)}
+.combat-log{background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12px;
+  padding:11px 14px;max-height:132px;overflow-y:auto;font-size:.95rem}
+.combat-log p{margin:3px 0;color:var(--muted)}
+.combat-log p b{color:var(--ink)}
+/* dialogue */
+.bubble{background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}
+.bubble .who{font-family:Cinzel,serif;font-weight:700;color:var(--gold2);font-size:.92rem}
+.bubble p{margin:5px 0 0;font-size:1.06rem}
+.topic-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+@media(max-width:520px){.topic-grid{grid-template-columns:1fr}}
+.topic{background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:12px;
+  padding:11px 14px;text-align:left;font-weight:700}
+.topic:hover{border-color:var(--gold);color:var(--gold2)}
+.tell-row{display:flex;gap:9px;margin-top:12px;flex-wrap:wrap}
+.tell-row input{flex:1 1 220px;background:#120d08;border:1px solid var(--line);border-radius:12px;
+  color:var(--ink);padding:11px 14px}
+.tell-row input:focus{outline:none;border-color:var(--gold)}
+/* lists */
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.kv .cell{background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;padding:11px 13px}
+.kv .cell .k{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);font-weight:700}
+.kv .cell .v{font-family:Cinzel,serif;font-weight:700;font-size:1.18rem;color:var(--gold2)}
+.rank-ladder{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.rank-step{padding:6px 12px;border-radius:10px;border:1px solid var(--line);color:var(--faint);
+  font-family:Cinzel,serif;font-weight:900;background:rgba(0,0,0,.25)}
+.rank-step.done{color:var(--teal2);border-color:var(--teal)}
+.rank-step.now{color:#2a1c07;background:linear-gradient(180deg,var(--gold2),var(--gold));border-color:#8a6420;
+  box-shadow:0 6px 16px rgba(217,164,65,.35)}
+.rank-step.legend{border-style:dashed}
+.diary p{margin:0;padding:9px 2px;border-bottom:1px dashed var(--line);color:var(--muted)}
+.diary p b{color:var(--ink)}
+.shop-row{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);
+  border-radius:12px;background:rgba(0,0,0,.22);flex-wrap:wrap}
+.shop-row .grow{flex:1;min-width:170px}
+.stars{font-size:1.5rem;letter-spacing:4px;color:var(--gold2)}
+.hidden{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="toast-wrap" id="toasts" aria-live="polite"></div>
+<header class="hud hidden" id="hud"></header>
+<main class="wrap" id="main"></main>
+<nav class="nav hidden" id="nav" aria-label="Navegação do jogo"></nav>
+<div id="overlay-root"></div>
+<script>
+"use strict";
+/* ================= DADOS DO MUNDO ================= */
+var RANKS=["F","E","D","C","B","A","S","SS","SS+"];
+var RANK_PRESTIGE=[0,30,80,150,250,400,600,900,1300];
+var RANK_CRYSTALS=[0,5,8,12,18,26,36,50,70];
+var PEOPLES={
+ humano:{nome:"Humano",reino:"Reino de Aldor",papel:"Versáteis e diplomatas",ic:"♜",cor:"#b3402e",
+   desc:"O povo da capital e das aldeias. Não são os mais fortes em nada — e é exatamente por isso que se adaptam a tudo.",
+   bonus:"+1 em tudo · +10% de prestígio",atk:1,def:1,hp:10,en:0,crit:3},
+ elfo:{nome:"Elfo",reino:"Floresta de Lúmenor",papel:"Guardiões da floresta",ic:"❧",cor:"#2e7d74",
+   desc:"Arqueiros e curandeiros que vivem séculos entre as árvores antigas. Enxergam longe e falam com a mata.",
+   bonus:"+3 de crítico · habilidade mais forte",atk:1,def:0,hp:0,en:10,crit:8},
+ anao:{nome:"Anão",reino:"Montanhas de Pedraferro",papel:"Forjadores lendários",ic:"⚒",cor:"#8a6420",
+   desc:"Os melhores criadores de armas e armaduras do mundo conhecido. Uma lâmina de Pedraferro nunca quebra.",
+   bonus:"+3 de defesa · desconto na forja",atk:1,def:3,hp:16,en:0,crit:0},
+ fera:{nome:"Homem-fera",reino:"Clãs de Garralivre",papel:"Rastreadores e caçadores",ic:"♞",cor:"#6f9a4a",
+   desc:"Meio gente, meio fera. Farejam perigo a léguas, correm com o vento e nunca perdem uma trilha.",
+   bonus:"+2 de ataque · foge fácil de emboscadas",atk:2,def:0,hp:8,en:6,crit:4},
+ gnomo:{nome:"Gnomo",reino:"Cidade de Engrenal",papel:"Inventores e engenheiros",ic:"⚙",cor:"#7a5aa6",
+   desc:"Pequenos, geniais e um pouco explosivos. Suas máquinas movem moinhos, pontes e, às vezes, o próprio inventor.",
+   bonus:"+16 de energia · cartas especiais baratas",atk:0,def:1,hp:0,en:16,crit:3},
+ orc:{nome:"Orc",reino:"Presa Firme",papel:"Construtores e guerreiros",ic:"♟",cor:"#5c6e3a",
+   desc:"Levantaram muralhas que nenhum exército derrubou. Força bruta, palavra firme e um coração maior que a fama.",
+   bonus:"+3 de ataque · +22 de vida",atk:3,def:1,hp:22,en:0,crit:0}
+};
+var CLASSES={
+ guerreiro:{nome:"Guerreiro",ic:"⚔",desc:"Espada, escudo e coragem. Aguenta o tranco na linha de frente.",
+   atk:4,def:3,hp:26,en:0,skill:"Golpe Brutal",skillDesc:"Dano pesado que ignora parte da defesa.",skillPow:15,skillCost:3},
+ arqueiro:{nome:"Arqueiro",ic:"➶",desc:"Flechas certeiras de longe. Críticos frequentes e mortais.",
+   atk:4,def:1,hp:10,en:8,skill:"Chuva de Flechas",skillDesc:"Três flechas rápidas, chance alta de crítico.",skillPow:12,skillCost:3},
+ mago:{nome:"Mago",ic:"✦",desc:"Fogo, gelo e raio na ponta dos dedos. Frágil, mas devastador.",
+   atk:6,def:0,hp:2,en:20,skill:"Bola de Fogo",skillDesc:"Explosão arcana de dano altíssimo.",skillPow:19,skillCost:4},
+ ladino:{nome:"Ladino",ic:"♠",desc:"Sombras, adagas e lábia. Negocia melhor e some quando quer.",
+   atk:3,def:2,hp:12,en:12,skill:"Ataque Furtivo",skillDesc:"Surge das sombras: crítico quase garantido.",skillPow:13,skillCost:3}
+};
+var KINGDOMS={
+ aldor:{nome:"Reino de Aldor",povo:"Humanos",papel:"Comércio, diplomacia e a Guilda dos Aventureiros",
+   desc:"O coração do continente. A capital, a Guilda e a aldeia de Pedrafirme ficam aqui — é onde toda lenda começa."},
+ lumenor:{nome:"Floresta de Lúmenor",povo:"Elfos",papel:"Cura, arco e sabedoria antiga",
+   desc:"Árvores mais velhas que os reinos. Os elfos guardam remédios, segredos e o silêncio da mata."},
+ pedraferro:{nome:"Montanhas de Pedraferro",povo:"Anões",papel:"As melhores armas e armaduras do mundo",
+   desc:"Forjas que nunca apagam dentro da montanha. Quem carrega aço de Pedraferro carrega uma promessa."},
+ garralivre:{nome:"Clãs de Garralivre",povo:"Homens-fera",papel:"Caça, rastreio e rotas selvagens",
+   desc:"Planícies livres onde os clãs correm com os lobos. Nenhuma trilha se esconde de um homem-fera."},
+ engrenal:{nome:"Cidade de Engrenal",povo:"Gnomos",papel:"Invenções, máquinas e engenhocas",
+   desc:"Engrenagens em cada esquina, balões no céu e um cheiro permanente de óleo e ideia nova."},
+ presafirme:{nome:"Presa Firme",povo:"Orcs",papel:"Construção, muralhas e força",
+   desc:"A fortaleza que nunca caiu. Os orcs constroem para durar mil anos — e lutam do mesmo jeito."}
+};
+var REGIONS={
+ pedrafirme:{nome:"Aldeia de Pedrafirme",reino:"aldor",x:38,y:76,ic:"⌂",nivel:1,
+   desc:"Sua base: guilda, pousada, ferreiro, mercado e gente que vai lembrar de você."},
+ capital:{nome:"Capital de Aldor",reino:"aldor",x:47,y:34,ic:"♜",nivel:2,
+   desc:"Muralhas altas, sinos ao entardecer e a sede maior da Guilda dos Aventureiros."},
+ lumenor:{nome:"Floresta de Lúmenor",reino:"lumenor",x:13,y:38,ic:"❧",nivel:2,
+   desc:"Copas que filtram a luz em verde e ouro. Os elfos observam antes de aparecer."},
+ pedraferro:{nome:"Pedraferro",reino:"pedraferro",x:86,y:62,ic:"⚒",nivel:3,
+   desc:"Portões de pedra na montanha nevada e o martelo dos anões ecoando sem parar."},
+ garralivre:{nome:"Planícies de Garralivre",reino:"garralivre",x:20,y:82,ic:"♞",nivel:2,
+   desc:"Capim alto até a cintura e uivos ao longe. Território dos clãs homens-fera."},
+ engrenal:{nome:"Engrenal",reino:"engrenal",x:68,y:82,ic:"⚙",nivel:2,
+   desc:"A cidade gnoma que nunca dorme: rodas d'água, guindastes e fogos de artifício às terças."},
+ presafirme:{nome:"Presa Firme",reino:"presafirme",x:80,y:26,ic:"♟",nivel:3,
+   desc:"A fortaleza orc de pedra negra. Portões enormes, guardas enormes, hospitalidade idem."},
+ costa:{nome:"Costa das Marés",reino:"aldor",x:58,y:12,ic:"⚓",nivel:2,
+   desc:"Porto de pescadores e contrabandistas arrependidos. O mar traz boatos de todo o mundo."}
+};
+var SECRETS={
+ ruina1:{nome:"Ruínas do Sino Partido",tipo:"ruina",x:30,y:55,nivel:2,
+   desc:"Uma torre caída com um sino que ainda toca sozinho nas noites sem vento."},
+ dungeon1:{nome:"Cripta dos Reis Menores",tipo:"dungeon",x:58,y:52,nivel:2,
+   desc:"Três câmaras sob a colina, guardadas por quem não aceitou descansar."},
+ portal1:{nome:"Portal de Lúmenor",tipo:"portal",x:24,y:20,nivel:2,destino:"pedraferro",
+   desc:"Um arco de pedra viva que sussurra. Do outro lado, cheiro de neve e forja."},
+ ruina2:{nome:"Templo Afundado",tipo:"ruina",x:70,y:44,nivel:3,
+   desc:"Colunas meio submersas num lago raso. Algo brilha no fundo."},
+ dungeon2:{nome:"Mina Abandonada de Karg",tipo:"dungeon",x:92,y:44,nivel:3,
+   desc:"Os anões selaram esta mina há cem anos. Ninguém diz o porquê em voz alta."},
+ portal2:{nome:"Portal de Pedraferro",tipo:"portal",x:94,y:78,nivel:3,destino:"lumenor",
+   desc:"Runas anãs circulam um arco de gelo e fogo. Leva de volta à floresta."},
+ ruina3:{nome:"Círculo das Nove Pedras",tipo:"ruina",x:8,y:64,nivel:2,
+   desc:"Nove pedras em círculo na planície. No centro, a grama cresce em espiral."},
+ dungeon3:{nome:"Covil do Rei Goblin",tipo:"dungeon",x:44,y:92,nivel:2,
+   desc:"Túneis baixos, armadilhas bobas e um rei goblin muito orgulhoso do próprio tesouro."}
+};
+var SPOTS={
+ praca:{nome:"Praça Central",ic:"⛲",desc:"O coração de Pedrafirme: fonte, bancos e o boato do dia sempre atualizado."},
+ guilda:{nome:"Guilda dos Aventureiros",ic:"♜",desc:"Registro de ranks, mural de missões, entrega de cristais e o exame de promoção."},
+ pousada:{nome:"Pousada do Javali Dourado",ic:"♨",desc:"Cama quente, sopa honesta e histórias de quem já viu de tudo."},
+ ferreiro:{nome:"Forja do Martelo Fiel",ic:"⚒",desc:"Armas e armaduras reforçadas na hora. O cheiro de carvão é permanente."},
+ mercado:{nome:"Mercado da Aldeia",ic:"⚖",desc:"Poções, presentes e quinquilharias de todos os reinos."},
+ capela:{nome:"Capela da Aurora",ic:"✦",desc:"Silêncio, velas e uma bênção para quem vai pegar a estrada."},
+ mural:{nome:"Mural de Missões",ic:"▤",desc:"Cartazes de pergaminho pregados com esperança e um pouco de desespero."},
+ ines:{nome:"Casa da Inês",ic:"⌂",desc:"Chá de ervas, bolo de fubá e conselhos que valem mais que ouro."},
+ portao:{nome:"Portão da Aldeia",ic:"⚑",desc:"A estrada começa aqui. Duelistas errantes adoram este lugar."}
+};
+/* ================= NPCs ================= */
+/* lugar: spot da aldeia OU id de região */
+var NPCS=[
+ {id:"marta",nome:"Marta, a Registradora",povo:"humano",lugar:"guilda",papel:"Mestra de registro da Guilda",cor:"#b3402e",
+  fala:"Nome, povo e coragem: é tudo que a Guilda pede para começar. O resto, a estrada ensina.",
+  boato:"Dizem que há um sino que toca sozinho nas ruínas a oeste da aldeia. Ninguém da Guilda confirma. Ninguém nega, também.",
+  ajuda:"O arquivo de ranks está uma bagunça desde a última tempestade. Se me ajudar a organizar, pago em prestígio."},
+ {id:"bram",nome:"Bram Pedraforte",povo:"anao",lugar:"ferreiro",papel:"Ferreiro da aldeia",cor:"#8a6420",
+  fala:"Uma lâmina boa canta quando corta o ar. A sua ainda está aprendendo a melodia, mas tem futuro.",
+  boato:"Meu primo em Pedraferro jura que selaram a Mina de Karg por um motivo. Anão não sela mina por medo de morcego.",
+  ajuda:"Preciso de carvão de qualidade e minhas costas já não são as de antes. Traga-me lenha seca da praça e eu agradeço."},
+ {id:"ines",nome:"Dona Inês",povo:"humano",lugar:"ines",papel:"A avó de todo mundo",cor:"#a65a7a",
+  fala:"Senta, meu bem. Quem chega na minha casa com pressa sai com bolo e sem pressa.",
+  boato:"O círculo de pedras na planície? Meu avô dizia que quem dorme lá sonha com o próprio futuro. Eu nunca tive coragem.",
+  ajuda:"Minhas ervas do quintal precisam de água e meus joelhos reclamam. Você me ajuda e eu faço chá."},
+ {id:"tomas",nome:"Tomás, o Pousadeiro",povo:"humano",lugar:"pousada",papel:"Dono do Javali Dourado",cor:"#6e5636",
+  fala:"Cama limpa, sopa quente e ninguém pergunta de onde você veio. É o lema da casa.",
+  boato:"Um duelista de capa roxa anda rondando o portão. Já desafiou três viajantes esta semana.",
+  ajuda:"A lenha do fogão acabou e os hóspedes chegam ao entardecer. Uma mãozinha e a noite é por minha conta."},
+ {id:"lia",nome:"Lia Mercadora",povo:"gnomo",lugar:"mercado",papel:"Comerciante de Engrenal",cor:"#7a5aa6",
+  fala:"Poções, presentes, engrenagens que fazem tic-tac sem motivo aparente! Tudo com garantia de quase sempre funcionar.",
+  boato:"Em Engrenal estão testando um balão que voa sozinho. Sozinho demais, se é que me entende. Perderam dois.",
+  ajuda:"Minhas caixas chegaram todas de uma vez e são mais pesadas que eu. Ajuda aqui rapidinho?"},
+ {id:"padre",nome:"Irmão Anselmo",povo:"humano",lugar:"capela",papel:"Guardião da Capela da Aurora",cor:"#c9a441",
+  fala:"A aurora sempre volta, aventureiro. Mesmo para quem passou a noite na dungeon.",
+  boato:"Os portais antigos ligam dois pontos do reino. Quem atravessa ouve a própria voz chamando do outro lado. Não responda.",
+  ajuda:"As velas da capela precisam ser trocadas antes do culto da aurora. Suas mãos são mais firmes que as minhas."},
+ {id:"rui",nome:"Rui, o Guarda",povo:"humano",lugar:"portao",papel:"Guarda do portão",cor:"#4a5a6e",
+  fala:"Estrada tranquila hoje. Ontem, nem tanto. Saqueadores andam ousados perto da ponte.",
+  boato:"Se ouvir assobio na estrada e não vir ninguém, continue andando. Saqueador que assobia está chamando os amigos.",
+  ajuda:"Preciso de alguém para vigiar o portão enquanto levo um recado à praça. Cinco minutos, prometo."},
+ {id:"sara",nome:"Sara, a Barda",povo:"humano",lugar:"praca",papel:"Barda viajante",cor:"#2e7d74",
+  fala:"Toda aldeia tem uma canção. Pedrafirme tem três, e duas são sobre o mesmo javali.",
+  boato:"Canto uma balada sobre um portal entre a floresta e a montanha. Os velhos dizem que a balada é um mapa disfarçado.",
+  ajuda:"Meu alaúde desafinou e minhas mãos estão ocupadas com o chapéu de moedas. Segura aqui um instante?"},
+ {id:"pepe",nome:"Pepê, o Mensageiro",povo:"humano",lugar:"praca",papel:"Entregador oficial (autodeclarado)",cor:"#6f9a4a",
+  fala:"Carta, recado ou fofoca: eu entrego tudo. A fofoca chega primeiro, claro.",
+  boato:"Vi um '?' desenhado no mapa de um viajante, bem no meio da colina ao sul. Ele foi conferir. Voltou rico e calado.",
+  ajuda:"Tenho doze cartas e duas pernas. Se entregar três na praça, divido meu lanche com você."},
+ {id:"elara",nome:"Elara Folhaviva",povo:"elfo",lugar:"lumenor",papel:"Guardiã da floresta",cor:"#2e7d74",
+  fala:"A floresta permite sua passagem, viajante. Isso já diz muito sobre você.",
+  boato:"O Portal de Lúmenor fica ao norte, onde as árvores crescem em arco. Ele leva às montanhas dos anões.",
+  ajuda:"Filhotes de cervo se perderam perto do rio. Seus passos são leves; os meus, nem tanto hoje."},
+ {id:"thorgrim",nome:"Thorgrim Marteloalto",povo:"anao",lugar:"pedraferro",papel:"Mestre forjador de Pedraferro",cor:"#8a6420",
+  fala:"Aço de Pedraferro não quebra, não entorta e não perdoa quem o trata mal. Trate bem o seu.",
+  boato:"O portal da montanha, ao sul daqui, cospe viajantes da floresta de vez em quando. Chegam cheirando a folha.",
+  ajuda:"O fole grande precisa de dois pares de braços hoje. O seu par serve perfeitamente."},
+ {id:"kaia",nome:"Kaia Garralivre",povo:"fera",lugar:"garralivre",papel:"Rastreadora dos clãs",cor:"#6f9a4a",
+  fala:"Você pisa como quem pede desculpa ao chão. Na planície, a gente pisa como quem pertence a ela.",
+  boato:"As nove pedras ao oeste guardam algo no centro. Os lobos não chegam perto. Eu também não, ainda.",
+  ajuda:"Uma caravana perdeu o rumo no capim alto. Seu faro de cidade pode ajudar a achar o caminho de volta."},
+ {id:"pip",nome:"Pip Engrenagem",povo:"gnomo",lugar:"engrenal",papel:"Inventora-chefe",cor:"#7a5aa6",
+  fala:"Cuidado com o degrau, ele morde. Não morde de verdade. Ainda. Estou trabalhando nisso.",
+  boato:"Meu detector de lugares secretos apita perto de ruínas e portais. Apitou tanto na colina ao sul que quebrou.",
+  ajuda:"Preciso de alguém para segurar esta mola enquanto eu aperto aquele parafuso. Se voar, abaixe-se."},
+ {id:"ghor",nome:"Ghor Presa Firme",povo:"orc",lugar:"presafirme",papel:"Capitão da muralha",cor:"#5c6e3a",
+  fala:"Muralha forte, palavra forte, sopa forte. É assim que Presa Firme recebe quem vem em paz.",
+  boato:"O templo afundado no lago, a sudoeste, guarda ouro de um rei que quis esconder tudo da própria família.",
+  ajuda:"Uma viga da torre leste precisa de ombros. Os seus parecem honestos."},
+ {id:"capita",nome:"Capitã Yara",povo:"humano",lugar:"capital",papel:"Capitã da guarda da capital",cor:"#b3402e",
+  fala:"A capital dorme tranquila porque gente como você não dorme. Continue assim.",
+  boato:"A Guilda da capital reconhece ranks de qualquer aldeia. Seu registro vale no reino inteiro, aventureiro.",
+  ajuda:"Preciso de olhos extras no mercado da capital hoje. Fique por perto e observe."},
+ {id:"nilo",nome:"Nilo, o Pescador",povo:"humano",lugar:"costa",papel:"Pescador e contador de marés",cor:"#3a6e8a",
+  fala:"O mar devolve tudo, mais cedo ou mais tarde. Inclusive o que a gente preferia que ficasse no fundo.",
+  boato:"Nas noites de lua cheia, sinos tocam debaixo d'água perto do templo afundado. Peixe nenhum morde nessa hora.",
+  ajuda:"Minha rede rasgou de novo e minhas mãos tremem. Segura a ponta enquanto eu costuro?"}
+];
+var MONSTERS=[
+ {nome:"Slime da Estrada",ic:"🟢",hp:26,atk:6,def:0,xp:22,ouro:10,cristais:1},
+ {nome:"Lobo Faminto",ic:"🐺",hp:34,atk:8,def:1,xp:30,ouro:12,cristais:1},
+ {nome:"Goblin Saqueador",ic:"👺",hp:38,atk:9,def:2,xp:38,ouro:26,cristais:1},
+ {nome:"Aranha da Mata",ic:"🕷️",hp:42,atk:10,def:2,xp:44,ouro:18,cristais:2},
+ {nome:"Esqueleto Errante",ic:"💀",hp:50,atk:11,def:3,xp:55,ouro:30,cristais:2},
+ {nome:"Ogro da Ponte",ic:"👹",hp:74,atk:13,def:3,xp:80,ouro:55,cristais:2},
+ {nome:"Gárgula de Pedra",ic:"🗿",hp:84,atk:14,def:6,xp:95,ouro:60,cristais:3},
+ {nome:"Troll das Cavernas",ic:"🧌",hp:105,atk:16,def:4,xp:120,ouro:85,cristais:3},
+ {nome:"Cavaleiro Sem Cabeça",ic:"🎃",hp:118,atk:18,def:5,xp:150,ouro:110,cristais:4},
+ {nome:"Dragão Jovem",ic:"🐉",hp:150,atk:21,def:6,xp:210,ouro:190,cristais:5}
+];
+var DUELISTS=[
+ {nome:"Vex, o Duelista",povo:"humano",rank:"D",ic:"♠",cor:"#7a5aa6",frase:"Ouvi dizer que você anda fazendo nome. Quero ver se é verdade."},
+ {nome:"Sorin Capa Roxa",povo:"elfo",rank:"C",ic:"❧",cor:"#2e7d74",frase:"Um duelo limpo, sem rancor. O perdedor paga a sopa."},
+ {nome:"Berta Punho de Ferro",povo:"anao",rank:"B",ic:"⚒",cor:"#8a6420",frase:"Você parece forte. Eu sou mais. Prove o contrário."},
+ {nome:"Rurik Garralivre",povo:"fera",rank:"C",ic:"♞",cor:"#6f9a4a",frase:"Na planície, a gente se apresenta lutando. Vamos?"},
+ {nome:"Mestra Ilsa",povo:"humano",rank:"A",ic:"✦",cor:"#b3402e",frase:"Poucos aceitam meu desafio. Menos ainda continuam de pé."},
+ {nome:"Ghorzinho",povo:"orc",rank:"D",ic:"♟",cor:"#5c6e3a",frase:"Papai disse para eu treinar com aventureiros. Você serve!"}
+];
+var MISSION_TEMPLATES=[
+ {tipo:"caca",titulo:"Monstro na estrada",desc:"Viajantes relatam uma criatura atacando quem passa perto de {dest}. A Guilda paga bem por estradas seguras."},
+ {tipo:"caca",titulo:"Ameaça aos rebanhos",desc:"Algo anda levando ovelhas durante a noite nos arredores de {dest}. Descubra o quê — e resolva."},
+ {tipo:"escolta",titulo:"Escolta de caravana",desc:"Uma caravana de mercadores precisa de proteção até {dest}. Saqueadores foram vistos no caminho."},
+ {tipo:"coleta",titulo:"Cristais para a Guilda",desc:"A Guilda precisa de cristais de monstros da região de {dest}. Cace, colete e volte com a bolsa cheia."},
+ {tipo:"entrega",titulo:"Entrega urgente",desc:"Um pacote selado precisa chegar a {dest} antes do anoitecer. Não abra. Sério. Não abra."},
+ {tipo:"caca",titulo:"O terror de {dest}",desc:"Os moradores de {dest} juntaram as economias para contratar quem acabe com a criatura que os assombra."},
+ {tipo:"escolta",titulo:"Proteção ao mensageiro",desc:"Um mensageiro real viaja para {dest} com documentos importantes. Alguém não quer que ele chegue."},
+ {tipo:"coleta",titulo:"Ervas raras",desc:"A capela precisa de ervas que só crescem perto de {dest}. O caminho é bonito. Os moradores de lá, nem sempre."}
+];
+var EVENTS=[
+ {titulo:"Carroça atolada",texto:"Uma família de camponeses tenta tirar a carroça da lama. O cavalo olha para você com esperança.",
+  opcoes:[
+   {txt:"Ajudar a empurrar",res:"Com um esforço conjunto (e lama até o joelho), a carroça sai. A família agradece com pão, queijo e 18 de ouro.",ouro:18,prestigio:4},
+   {txt:"Seguir viagem",res:"Você acena e segue. O cavalo parece decepcionado. Você tenta não pensar nisso.",prestigio:-1}]},
+ {titulo:"Mercador misterioso",texto:"Um encapuzado abre a capa: poções brilhantes, mapas duvidosos e um sorriso de quem já vendeu areia no deserto.",
+  opcoes:[
+   {txt:"Comprar uma poção (20 de ouro)",custo:20,res:"A poção borbulha de um jeito suspeito, mas funciona. Provavelmente.",pocao:1},
+   {txt:"Recusar com educação",res:"\"Volte quando estiver morrendo!\" ele grita, alegre. Que fofo.",prestigio:0}]},
+ {titulo:"Criança perdida",texto:"Uma criança chora segurando um coelho de pano. \"Eu moro logo ali, mas o 'ali' sumiu.\"",
+  opcoes:[
+   {txt:"Levar a criança até a aldeia próxima",res:"Os pais choram de alívio e insistem em recompensar você. A criança nomeia o coelho em sua homenagem.",ouro:25,prestigio:6},
+   {txt:"Apontar o caminho e seguir",res:"Você aponta a direção certa. Ela chega bem — mas a história que contam de você não é das melhores.",prestigio:-2}]},
+ {titulo:"Bardo na encruzilhada",texto:"Um bardo canta sobre um herói lendário. A melodia é boa; a letra, exagerada. Ele pisca para você.",
+  opcoes:[
+   {txt:"Dar 10 de ouro e pedir uma canção sobre você",custo:10,res:"Ele improvisa versos sobre seus feitos (com exageros generosos). Sua fama corre na frente.",prestigio:7},
+   {txt:"Ouvir de graça e aplaudir",res:"Você aplaude no ritmo certo. Ele agradece e segue cantando.",prestigio:1}]},
+ {titulo:"Fonte antiga",texto:"Uma fonte de pedra com runas gastas. A água brilha levemente, como se guardasse um pedaço do céu.",
+  opcoes:[
+   {txt:"Beber da fonte",res:"A água é gelada e doce. Suas feridas fecham e o cansaço some.",cura:999},
+   {txt:"Encher o cantil e guardar",res:"Você guarda a água para depois. Ela continua brilhando no cantil.",pocao:1}]},
+ {titulo:"Cão ferido",texto:"Um cão de guarda manca na beira da estrada, com uma pata machucada e olhos de quem já confiou antes.",
+  opcoes:[
+   {txt:"Cuidar da pata dele",res:"Ele lambe sua mão e te acompanha por um trecho, espantando qualquer perigo. Depois volta para casa, mancando menos.",prestigio:5,cura:15},
+   {txt:"Deixar um pedaço de comida",res:"Ele come devagar, agradecido. Você segue com o coração um pouco mais leve.",prestigio:2}]},
+ {titulo:"Baú esquecido",texto:"Um baú meio enterrado perto de uma árvore marcada com um X. Trancado, mas a fechadura já viu dias melhores.",
+  opcoes:[
+   {txt:"Forçar a fechadura",res:"Dentro: moedas antigas e um cristal de monstro lapidado. Alguém vai ficar bravo um dia, mas não hoje.",ouro:45,cristais:1},
+   {txt:"Deixar como está",res:"Tesouro de outro aventureiro, problema de outro aventureiro. Você segue em paz.",prestigio:2}]},
+ {titulo:"Chuva repentina",texto:"O céu desaba sem aviso. Ao longe, uma cabana de caçador com fumaça saindo da chaminé.",
+  opcoes:[
+   {txt:"Pedir abrigo na cabana",res:"O caçador compartilha sopa e histórias. Você descansa melhor do que esperava.",cura:30},
+   {txt:"Seguir na chuva",res:"Você chega encharcado, mas chega. A estrada cobra seu preço em espirros.",dano:6}]}
+];
+var GIFTS=[
+ {id:"flor",nome:"Flor do campo",ic:"❀",preco:8},
+ {id:"doce",nome:"Doce de mel",ic:"🍯",preco:12},
+ {id:"livro",nome:"Livro de poemas",ic:"▤",preco:25},
+ {id:"cristal",nome:"Cristal lapidado",ic:"◆",preco:40}
+];
+var WEAPON_TIERS=["Arma simples","Arma reforçada","Aço de Pedraferro","Lâmina élfica","Arma lendária de Aldor"];
+var ARMOR_TIERS=["Roupa de viagem","Couro batido","Malha de aço","Armadura de Pedraferro","Armadura lendária de Aldor"];
+/* ================= ESTADO ================= */
+var S=null; /* jogador + mundo (só nesta visita, cada um começa do zero) */
+var view="aldeia", spot="praca", region="pedrafirme";
+var selPeople="humano", selClass="guerreiro";
+var missions=[], activeMission=null;
+var combat=null, dialogue=null, travel=null, dungeonRun=null;
+var diaryLog=[];
+function rnd(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
+function chance(p){return Math.random()<p}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function $(id){return document.getElementById(id)}
+function toast(msg){var t=document.createElement("div");t.className="toast";t.innerHTML=msg;
+  $("toasts").appendChild(t);setTimeout(function(){t.style.opacity="0";t.style.transition="opacity .4s";
+  setTimeout(function(){t.remove()},420)},3400)}
+function diary(html){diaryLog.unshift({dia:S?S.dia:1,html:html});if(diaryLog.length>60)diaryLog.pop()}
+function rankName(){return RANKS[S.rankIdx]}
+function nextPrestige(){return S.rankIdx<RANKS.length-1?RANK_PRESTIGE[S.rankIdx+1]:null}
+function xpNext(){return 100*S.nivel}
+function mem(npcId){if(!S.memorias[npcId])S.memorias[npcId]={conheceu:null,ultimaVez:null,conversas:0,
+  presentes:0,elogios:0,ajudas:0,duelos:0,vitorias:0,derrotas:0,amizade:0,fatos:[],
+  snapNivel:null,snapRank:null,snapMissoes:null};return S.memorias[npcId]}
+function gainXP(n){S.xp+=n;while(S.xp>=xpNext()){S.xp-=xpNext();S.nivel++;
+  S.maxHp+=12;S.maxEn+=4;S.atk+=2;S.def+=1;S.hp=S.maxHp;S.en=S.maxEn;
+  toast("★ <b>Nível "+S.nivel+"!</b> Vida e energia restauradas.");
+  diary("<b>"+esc(S.nome)+"</b> alcançou o nível "+S.nivel+".")}}
+function gainPrestige(n){if(S.povo==="humano"&&n>0)n=Math.round(n*1.1);S.prestigio=Math.max(0,S.prestigio+n);
+  var np=nextPrestige();
+  if(np!==null&&S.prestigio>=np&&!S.exameAvisado){S.exameAvisado=true;
+    toast("♜ Prestígio suficiente para o <b>exame de promoção</b> na Guilda!")}}
+function gainRep(reino,n){if(!reino)return;S.reputacao[reino]=Math.max(0,Math.min(100,(S.reputacao[reino]||0)+n))}
+function heal(n){S.hp=Math.min(S.maxHp,S.hp+n)}
+function hurt(n){S.hp=Math.max(1,S.hp-n)}
+
+/* ================= CRIAÇÃO ================= */
+function renderCreation(noFocus){
+  $("hud").classList.add("hidden");$("nav").classList.add("hidden");
+  var peopleCards=Object.keys(PEOPLES).map(function(k){var p=PEOPLES[k];
+    return '<button type="button" class="pick'+(selPeople===k?" on":"")+'" data-action="sel-people" data-id="'+k+'" aria-pressed="'+(selPeople===k)+'">'+
+    '<span class="p-ic" style="color:'+p.cor+'">'+p.ic+'</span><h3>'+p.nome+'</h3>'+
+    '<div class="role">'+p.papel+'</div><div class="small muted">'+p.reino+'</div>'+
+    '<p>'+p.desc+'</p><div class="bonus">'+p.bonus+'</div></button>'}).join("");
+  var classCards=Object.keys(CLASSES).map(function(k){var c=CLASSES[k];
+    return '<button type="button" class="pick'+(selClass===k?" on":"")+'" data-action="sel-class" data-id="'+k+'" aria-pressed="'+(selClass===k)+'">'+
+    '<span class="p-ic gold">'+c.ic+'</span><h3>'+c.nome+'</h3><p>'+c.desc+'</p>'+
+    '<div class="bonus">Habilidade: '+c.skill+'</div>'+
+    '<div class="small muted">ATQ +'+c.atk+' · DEF +'+c.def+' · Vida +'+c.hp+'</div></button>'}).join("");
+  $("main").innerHTML=
+  '<section class="hero"><img src="assets/aldor.webp" alt="Aldeia medieval ao entardecer, com mercado, castelo ao longe, portal antigo e forja na montanha nevada">'+
+  '<div class="hero-cap"><h1>Reino de Aldor</h1>'+
+  '<p>Elfos, anões forjadores, homens-fera, gnomos, orcs e humanos dividem um reino cheio de estradas, '+
+  'missões e lugares marcados com um misterioso <b>?</b>. Mas nas profundezas, <b>Vharok, o Lorde Demônio</b>, '+
+  'prepara a destruição de tudo para dominar Aldor. Sua lenda começa agora — do zero.</p></div></section>'+
+  '<div class="sec-head"><h2>1 · Quem é você?</h2><span class="muted">Registro na Guilda dos Aventureiros</span></div>'+
+  '<div class="panel"><div class="name-row"><input id="hero-name" maxlength="24" placeholder="Nome do herói ou heroína" aria-label="Nome do personagem" autocomplete="off">'+
+  ["Caio","Luna","Thorin","Ayla","Rurik","Mira"].map(function(n){
+    return '<button type="button" class="suggest" data-action="suggest-name" data-id="'+n+'">'+n+'</button>'}).join("")+
+  '</div><p class="muted small" style="margin:10px 0 0">Os NPCs vão lembrar desse nome — e de tudo que você fizer por eles.</p></div>'+
+  '<div class="sec-head"><h2>2 · Escolha seu povo</h2><span class="muted">Cada povo tem seu reino e seu papel no mundo</span></div>'+
+  '<div class="pick-grid">'+peopleCards+'</div>'+
+  '<div class="sec-head"><h2>3 · Escolha sua classe</h2><span class="muted">Sua carta de poder na arena</span></div>'+
+  '<div class="pick-grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">'+classCards+'</div>'+
+  '<div class="panel" style="margin-top:22px"><div class="grid g2" style="align-items:center"><div>'+
+  '<h3 class="display" style="color:var(--gold2);font-size:1.25rem">A Guilda dos Aventureiros</h3>'+
+  '<p class="muted">Todo herói começa no <b class="gold">rank F</b>. O prestígio libera o exame, mas a promoção '+
+  'só vem fechando a <b>dungeon do exame</b> ao lado da Guilda — ou entregando <b>cristais de monstros</b> suficientes. '+
+  'Os maiores heróis chegam ao <b class="gold">rank SS</b>. Acima dele, só o lendário <b class="gold">SS+</b>.</p>'+
+  '<div class="rank-ladder">'+RANKS.map(function(r,i){
+    return '<span class="rank-step'+(i===0?" now":"")+(r==="SS+"?" legend":"")+'">'+r+'</span>'}).join('<span class="muted">›</span>')+'</div></div>'+
+  '<div class="center"><button class="btn primary big" data-action="start">⚔ Registrar e começar a jornada</button>'+
+  '<p class="muted small">Você começa na aldeia de Pedrafirme, com 60 de ouro e 2 poções.</p></div></div></div>'+
+  '<div style="height:26px"></div>';
+  var inp=$("hero-name");if(inp&&!noFocus)inp.focus();
+}
+function startGame(){
+  var nome=($("hero-name").value||"").trim();
+  if(!nome){toast("Dê um nome ao seu herói para a Guilda registrar.");$("hero-name").focus();return}
+  var p=PEOPLES[selPeople],c=CLASSES[selClass];
+  S={nome:nome,povo:selPeople,classe:selClass,nivel:1,xp:0,
+    maxHp:70+p.hp+c.hp,hp:70+p.hp+c.hp,maxEn:24+p.en+c.en,en:24+p.en+c.en,
+    atk:8+p.atk+c.atk,def:2+p.def+c.def,crit:5+p.crit+(selClass==="arqueiro"?8:0),
+    ouro:60,prestigio:0,cristais:0,pocoes:2,rankIdx:0,dia:1,
+    missoesFeitas:0,monstros:0,duelosVencidos:0,descobertas:0,
+    armaTier:0,armaduraTier:0,bencao:false,exameAvisado:false,
+    ameaca:18,demonioDerrotado:false,
+    presentes:{flor:0,doce:0,livro:0,cristal:0},
+    reputacao:{aldor:10,lumenor:0,pedraferro:0,garralivre:0,engrenal:0,presafirme:0},
+    memorias:{},segredosDescobertos:{},segredosLimpos:{}};
+  diary("<b>"+esc(nome)+"</b>, "+p.nome.toLowerCase()+" "+c.nome.toLowerCase()+", registrou-se na Guilda dos Aventureiros como rank F.");
+  missions=genMissions(6);
+  view="aldeia";spot="guilda";region="pedrafirme";
+  renderAll();
+  showSheet('<div class="guild-card"><div class="seal">F</div>'+
+    '<div class="tag" style="color:#8a6420">Guilda dos Aventureiros · Registro oficial</div>'+
+    '<h3 style="font-size:1.6rem;margin:6px 0 2px">'+esc(nome)+'</h3>'+
+    '<p style="margin:2px 0"><b>'+p.nome+'</b> de '+p.reino+' · <b>'+c.nome+'</b></p>'+
+    '<p style="margin:8px 0 0">Rank inicial: <b>F</b> · Dia 1 da jornada · Aldeia de Pedrafirme</p>'+
+    '<p style="margin:8px 0 0;font-style:italic">“Nome, povo e coragem: é tudo que a Guilda pede para começar.” — Marta, a Registradora</p></div>'+
+    '<p class="muted" style="margin-top:16px">Pegue uma missão no <b>mural de cartazes</b>, ande pela aldeia, converse com as pessoas '+
+    '(elas lembram de você) e fique de olho nos lugares marcados com <b class="gold">?</b> no mapa. '+
+    'E cresça rápido: <b style="color:var(--red2)">Vharok, o Lorde Demônio</b>, quer destruir tudo e dominar o reino — '+
+    'a ameaça dele cresce a cada dia.</p>'+
+    '<div class="btn-row"><button class="btn primary" data-action="close-sheet">Começar em Pedrafirme</button>'+
+    '<button class="btn" data-action="goto" data-id="missoes">Ver o mural de missões</button></div>');
+}
+/* ================= HUD / NAV ================= */
+function renderHUD(){
+  if(!S)return;
+  var p=PEOPLES[S.povo],c=CLASSES[S.classe];
+  $("hud").classList.remove("hidden");$("nav").classList.remove("hidden");
+  $("hud").innerHTML='<div class="hud-in"><div class="hud-hero"><div class="avatar">'+esc(S.nome.charAt(0).toUpperCase())+'</div>'+
+    '<div><div class="hud-name">'+esc(S.nome)+' <span class="rank-badge" title="Rank da Guilda">'+rankName()+'</span></div>'+
+    '<div class="hud-sub">'+p.nome+' '+c.nome+' · Nível '+S.nivel+' · Dia '+S.dia+'</div></div></div>'+
+    '<div class="hud-bars">'+
+    '<div class="bar hp"><i style="width:'+Math.max(0,S.hp/S.maxHp*100)+'%"></i><span>Vida '+Math.ceil(S.hp)+' / '+S.maxHp+'</span></div>'+
+    '<div class="bar en"><i style="width:'+Math.max(0,S.en/S.maxEn*100)+'%"></i><span>Energia '+Math.floor(S.en)+' / '+S.maxEn+'</span></div>'+
+    '<div class="bar xp"><i style="width:'+(S.xp/xpNext()*100)+'%"></i></div></div>'+
+    '<div class="hud-res"><span class="res">🪙 <b>'+S.ouro+'</b></span>'+
+    '<span class="res">◆ Cristais <b>'+S.cristais+'</b></span>'+
+    '<span class="res">♜ Prestígio <b>'+S.prestigio+'</b></span>'+
+    '<span class="res">Poções <b>'+S.pocoes+'</b></span></div></div>';
+  var tabs=[["mapa","🗺","Mapa"],["aldeia","⌂","Aldeia"],["missoes","▤","Missões"],
+    ["arena","⚔","Arena"],["reinos","♜","Reinos"],["heroi","★","Herói"]];
+  $("nav").innerHTML='<div class="nav-in">'+tabs.map(function(t){
+    var dot=(t[0]==="missoes"&&activeMission)?'<span class="dot"></span>':"";
+    return '<button data-action="goto" data-id="'+t[0]+'" class="'+(view===t[0]?"on":"")+'">'+
+      '<span class="ic">'+t[1]+'</span>'+t[2]+dot+'</button>'}).join("")+'</div>';
+}
+function renderAll(){renderHUD();renderMain()}
+function renderMain(){
+  if(!S){renderCreation();return}
+  if(view==="mapa")renderMap();
+  else if(view==="aldeia")renderVillage();
+  else if(view==="missoes")renderMissions();
+  else if(view==="arena")renderArena();
+  else if(view==="reinos")renderKingdoms();
+  else if(view==="heroi")renderHero();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function showSheet(html,wide){
+  $("overlay-root").innerHTML='<div class="overlay" data-action="overlay-bg"><div class="sheet'+(wide?" wide":"")+'" role="dialog" aria-modal="true">'+html+'</div></div>';
+}
+function closeSheet(){$("overlay-root").innerHTML="";combat=null;dialogue=null}
+/* ================= MAPA / EXPLORAÇÃO ================= */
+function renderMap(){
+  var pins=Object.keys(REGIONS).map(function(id){var r=REGIONS[id];
+    return '<button class="pin'+(region===id?" here":"")+'" style="left:'+r.x+'%;top:'+r.y+'%" data-action="pin-region" data-id="'+id+'" aria-label="Viajar para '+r.nome+'">'+
+    '<span class="lbl">'+r.nome.replace("Aldeia de ","").replace("Floresta de ","").replace("Montanhas de ","").replace("Planícies de ","")+'</span>'+
+    '<span class="dotp"><i>'+r.ic+'</i></span></button>'}).join("");
+  var secrets=Object.keys(SECRETS).map(function(id){var s=SECRETS[id],found=S.segredosDescobertos[id];
+    return '<button class="pin '+(found?"found":"secret")+'" style="left:'+s.x+'%;top:'+s.y+'%" data-action="pin-secret" data-id="'+id+'" aria-label="'+(found?s.nome:"Lugar secreto desconhecido")+'">'+
+    '<span class="lbl">'+(found?s.nome:"?")+'</span><span class="dotp"><i>'+(found?(s.tipo==="portal"?"◉":s.tipo==="dungeon"?"▽":"✦"):"?")+'</i></span></button>'}).join("");
+  var here=REGIONS[region];
+  var cards=Object.keys(REGIONS).filter(function(id){return id!==region}).map(function(id){var r=REGIONS[id];
+    return '<button class="region-card" data-action="travel" data-id="'+id+'"><h3>'+r.ic+' '+r.nome+'</h3>'+
+    '<div class="small" style="color:var(--teal2);font-weight:700">'+KINGDOMS[r.reino].nome+' · '+KINGDOMS[r.reino].povo+'</div>'+
+    '<p>'+r.desc+'</p><p class="small gold" style="font-weight:700">Viajar para lá →</p></button>'}).join("");
+  $("main").innerHTML=
+  '<div class="sec-head" style="margin-top:4px"><h2>Mapa do Reino de Aldor</h2>'+
+  '<span class="chip gold">Você está em: '+here.nome+'</span></div>'+
+  '<p class="muted" style="margin-top:0">Toque num lugar para viajar. Nas estradas podem aparecer <b>saqueadores</b>, '+
+  '<b>duelistas errantes</b> e <b>eventos inesperados</b>. Os pontos <b style="color:#c9a7ef">?</b> são lugares secretos: '+
+  'ruínas, dungeons e portais esperando descoberta ('+S.descobertas+' de '+Object.keys(SECRETS).length+' descobertos).</p>'+
+  '<div class="map"><img src="assets/aldor.webp" alt="Mapa ilustrado do Reino de Aldor">'+pins+secrets+'</div>'+
+  '<div class="panel" style="margin-top:16px"><h3 class="display" style="color:var(--gold2);font-size:1.25rem">'+here.ic+' '+here.nome+'</h3>'+
+  '<p class="muted">'+here.desc+'</p><div class="btn-row">'+
+  (region==="pedrafirme"
+    ? '<button class="btn primary" data-action="goto" data-id="aldeia">Andar pela aldeia</button>'
+    : '<button class="btn primary" data-action="explore">Explorar os arredores</button>'+
+      '<button class="btn" data-action="travel" data-id="pedrafirme">Voltar a Pedrafirme</button>')+
+  '<button class="btn teal" data-action="people-here">Pessoas daqui</button>'+
+  '<button class="btn ghost" data-action="rest-road">Acampar e descansar</button></div>'+
+  '<p class="muted small" style="margin-bottom:0">Explorar pode render monstros (com cristais para a Guilda), tesouros, eventos e pistas dos lugares secretos.</p></div>'+
+  '<div class="sec-head"><h2>Para onde a estrada leva</h2></div><div class="grid g3">'+cards+'</div><div style="height:20px"></div>';
+}
+function peopleHere(){
+  var list=NPCS.filter(function(n){return n.lugar===region});
+  if(region==="pedrafirme"){view="aldeia";renderAll();return}
+  var r=REGIONS[region];
+  showSheet('<button class="close-x" data-action="close-sheet" aria-label="Fechar">✕</button>'+
+    '<h2>Pessoas de '+r.nome+'</h2>'+(list.length?list.map(npcRow).join('<div style="height:9px"></div>')
+    :'<p class="muted">Ninguém por aqui agora. Explore os arredores — sempre aparece alguém.</p>'));
+}
+function npcRow(n){
+  var m=S.memorias[n.id],p=PEOPLES[n.povo];
+  var hearts=m?Math.min(5,Math.floor(m.amizade/20)):0;
+  return '<div class="npc-row"><div class="npc-av" style="background:'+n.cor+'">'+esc(n.nome.charAt(0))+'</div>'+
+  '<div class="grow"><b>'+esc(n.nome)+'</b> <span class="chip">'+p.nome+'</span>'+
+  '<div class="small muted">'+n.papel+(m&&m.conheceu?' · lembra de você':'')+'</div>'+
+  (hearts?'<div class="hearts">'+"♥".repeat(hearts)+'<span style="color:var(--faint)">'+"♥".repeat(5-hearts)+'</span></div>':"")+
+  '</div><button class="btn" data-action="talk" data-id="'+n.id+'">Conversar</button></div>';
+}
+function explore(){
+  var r=REGIONS[region],roll=Math.random();
+  if(roll<0.42){
+    var idx=Math.min(MONSTERS.length-1,Math.max(0,(r.nivel-1)*2+rnd(0,2)+Math.floor(S.rankIdx/2)));
+    startCombat(makeEnemy(MONSTERS[idx],r.nivel),{tipo:"monstro",titulo:"Exploração em "+r.nome,
+      onWin:function(e){lootMonster(e);gainRep(r.reino,2);renderAll()},
+      onFlee:function(){toast("Você recua para a estrada, ofegante.");renderAll()}});
+  }else if(roll<0.64){
+    showEvent(function(){renderAll()});
+  }else if(roll<0.79){
+    var ouro=rnd(15,45)+r.nivel*8,crist=chance(0.5)?1:0;
+    S.ouro+=ouro;S.cristais+=crist;gainXP(12);
+    diary("<b>"+esc(S.nome)+"</b> achou um esconderijo antigo em "+r.nome+".");
+    showSheet('<h2>✦ Algo brilha entre as pedras</h2><p>Um esconderijo de viajante antigo, esquecido há anos: '+
+      '<b class="gold">'+ouro+' de ouro</b>'+(crist?' e <b class="gold">1 cristal</b>':'')+'.</p>'+
+      '<button class="btn primary" data-action="close-render">Guardar e seguir</button>');
+  }else if(roll<0.9){
+    var list=NPCS.filter(function(n){return n.lugar===region});
+    if(list.length){openDialogue(pick(list).id)}
+    else{showSheet('<h2>Um viajante solitário</h2><p>Vocês trocam notícias da estrada. Ele menciona lugares marcados com '+
+      '<b class="gold">?</b> nos mapas antigos — ruínas, dungeons e portais que só aparecem para quem procura.</p>'+
+      '<button class="btn primary" data-action="close-render">Agradecer e seguir</button>');gainPrestige(2)}
+  }else{
+    var hidden=Object.keys(SECRETS).filter(function(id){return !S.segredosDescobertos[id]});
+    if(hidden.length){var s=SECRETS[pick(hidden)];
+      showSheet('<h2>? Uma pista</h2><p>Marcas antigas numa pedra apontam para algum lugar do mapa. '+
+      'Quem gravou isto conhecia um segredo: <i>“'+s.desc+'”</i></p>'+
+      '<p class="muted">Procure o <b style="color:#c9a7ef">?</b> correspondente no mapa.</p>'+
+      '<button class="btn primary" data-action="close-render">Anotar a pista</button>');gainXP(8)}
+    else{toast("Você já descobriu todos os lugares secretos. Lenda viva!");renderAll()}
+  }
+}
+/* ================= ALDEIA ================= */
+function renderVillage(){
+  if(region!=="pedrafirme"){
+    $("main").innerHTML='<div class="panel center" style="margin-top:30px"><h2 class="display" style="color:var(--gold2)">Você está longe de Pedrafirme</h2>'+
+    '<p class="muted">Agora você está em <b>'+REGIONS[region].nome+'</b>. A aldeia fica a uma viagem de distância.</p>'+
+    '<div class="btn-row" style="justify-content:center"><button class="btn primary" data-action="travel" data-id="pedrafirme">Viajar de volta à aldeia</button>'+
+    '<button class="btn" data-action="goto" data-id="mapa">Ver o mapa</button></div></div>';
+    return;
+  }
+  var spots=Object.keys(SPOTS).map(function(id){var s=SPOTS[id];
+    var here=NPCS.filter(function(n){return n.lugar===id}).length;
+    return '<button class="spot'+(spot===id?" on":"")+'" data-action="spot" data-id="'+id+'">'+
+    '<span class="s-ic gold">'+s.ic+'</span><h3>'+s.nome+'</h3><p>'+s.desc+'</p>'+
+    (here?'<p class="small" style="color:var(--teal2);font-weight:700;margin-top:6px">'+here+(here>1?" pessoas aqui":" pessoa aqui")+'</p>':"")+
+    '</button>'}).join("");
+  $("main").innerHTML=
+  '<div class="sec-head" style="margin-top:4px"><h2>Aldeia de Pedrafirme</h2>'+
+  '<span class="chip">Dia '+S.dia+' da jornada</span></div>'+
+  '<p class="muted" style="margin-top:0">Ande livremente pela aldeia. Cada lugar tem suas pessoas e seus serviços — '+
+  'e as pessoas lembram de você, das conversas, dos presentes e das ajudas.</p>'+
+  '<div class="spot-grid">'+spots+'</div>'+
+  '<div id="spot-detail" style="margin-top:18px">'+spotDetail(spot)+'</div><div style="height:20px"></div>';
+}
+function spotDetail(id){
+  var s=SPOTS[id],people=NPCS.filter(function(n){return n.lugar===id});
+  var html='<div class="panel"><h3 class="display" style="color:var(--gold2);font-size:1.35rem">'+s.ic+' '+s.nome+'</h3>'+
+    '<p class="muted">'+s.desc+'</p>';
+  if(people.length)html+='<div class="grid" style="margin:12px 0">'+people.map(npcRow).join("")+'</div>';
+  html+=spotServices(id)+'</div>';
+  return html;
+}
+function spotServices(id){
+  if(id==="guilda"){
+    var np=nextPrestige(),needCrystals=S.rankIdx<RANKS.length-1?RANK_CRYSTALS[S.rankIdx+1]:null;
+    var canExam=np!==null&&S.prestigio>=np;
+    var pct=np===null?100:Math.min(100,S.prestigio/np*100);
+    return '<div class="panel" style="background:rgba(0,0,0,.25);box-shadow:none">'+
+    '<h3 class="display" style="color:var(--gold2)">Seu registro na Guilda</h3>'+
+    '<div class="rank-ladder" style="margin:12px 0">'+RANKS.map(function(r,i){
+      return '<span class="rank-step '+(i<S.rankIdx?"done":i===S.rankIdx?"now":"")+(r==="SS+"?" legend":"")+'">'+r+'</span>'}).join('<span class="muted">›</span>')+'</div>'+
+    (np===null?'<p><b class="gold">Rank SS+</b> — o topo absoluto. Não há ninguém acima de você.</p>'
+    :'<p class="muted">Prestígio: <b class="gold">'+S.prestigio+' / '+np+'</b> para liberar o exame do rank <b class="gold">'+RANKS[S.rankIdx+1]+'</b>. '+
+     'Prestígio sozinho <b>não</b> promove: é preciso fechar a dungeon do exame com a Guilda ou entregar cristais.</p>'+
+     '<div class="meter"><i style="width:'+pct+'%"></i></div>'+
+     '<div class="btn-row" style="margin-top:14px">'+
+     '<button class="btn primary" data-action="exam" '+(canExam?"":"disabled")+'>⚔ Dungeon do exame '+(canExam?"(liberada!)":"(prestígio insuficiente)")+'</button>'+
+     '<button class="btn teal" data-action="deliver-crystals" '+(canExam&&S.cristais>=needCrystals?"":"disabled")+'>◆ Entregar '+needCrystals+' cristais (você tem '+S.cristais+')</button>'+
+     '<button class="btn" data-action="goto" data-id="missoes">Mural de missões</button></div>'+
+     '<p class="muted small">Cristais caem de monstros derrotados em missões, explorações e dungeons.</p>')+'</div>';
+  }
+  if(id==="mural")return '<div class="btn-row"><button class="btn primary" data-action="goto" data-id="missoes">Ver os cartazes de missão</button></div>';
+  if(id==="pousada")return '<div class="btn-row">'+
+    '<button class="btn primary" data-action="rest-inn">♨ Dormir e recuperar tudo (15 de ouro)</button>'+
+    '<button class="btn" data-action="eat">Comer a sopa do dia (8 de ouro, +35 de vida)</button></div>'+
+    '<p class="muted small">Dormir avança para o dia seguinte. Os NPCs percebem o tempo que passou.</p>';
+  if(id==="ferreiro"){
+    var disc=S.povo==="anao"?0.7:1;
+    var wCost=S.armaTier<4?Math.round((60+S.armaTier*70)*disc):null;
+    var aCost=S.armaduraTier<4?Math.round((55+S.armaduraTier*65)*disc):null;
+    return '<div class="grid" style="gap:10px">'+
+    '<div class="shop-row"><div class="grow"><b>⚔ '+WEAPON_TIERS[S.armaTier]+'</b><div class="small muted">Ataque total: '+S.atk+
+      (wCost?' · próxima: '+WEAPON_TIERS[S.armaTier+1]+' (+3 ATQ)':' · o melhor que existe')+'</div></div>'+
+      (wCost?'<button class="btn primary" data-action="upgrade-weapon" '+(S.ouro>=wCost?"":"disabled")+'>Melhorar · '+wCost+' 🪙</button>':'<span class="chip gold">Máximo</span>')+'</div>'+
+    '<div class="shop-row"><div class="grow"><b>🛡 '+ARMOR_TIERS[S.armaduraTier]+'</b><div class="small muted">Defesa total: '+S.def+
+      (aCost?' · próxima: '+ARMOR_TIERS[S.armaduraTier+1]+' (+2 DEF)':' · o melhor que existe')+'</div></div>'+
+      (aCost?'<button class="btn primary" data-action="upgrade-armor" '+(S.ouro>=aCost?"":"disabled")+'>Melhorar · '+aCost+' 🪙</button>':'<span class="chip gold">Máximo</span>')+'</div></div>'+
+    (S.povo==="anao"?'<p class="small" style="color:var(--teal2);font-weight:700">Desconto de povo: anões pagam menos na forja.</p>'
+      :'<p class="muted small">Anões de Pedraferro fazem as melhores armas e armaduras — e têm desconto em qualquer forja.</p>');
+  }
+  if(id==="mercado"){
+    var rows='<div class="shop-row"><div class="grow"><b>🧪 Poção de cura</b><div class="small muted">Restaura 45 de vida na arena ou na estrada. Você tem '+S.pocoes+'.</div></div>'+
+      '<button class="btn primary" data-action="buy-potion" '+(S.ouro>=18?"":"disabled")+'>Comprar · 18 🪙</button></div>';
+    rows+=GIFTS.map(function(g){
+      return '<div class="shop-row"><div class="grow"><b>'+g.ic+' '+g.nome+'</b><div class="small muted">Presente para NPCs. Você tem '+S.presentes[g.id]+'.</div></div>'+
+      '<button class="btn" data-action="buy-gift" data-id="'+g.id+'" '+(S.ouro>=g.preco?"":"disabled")+'>Comprar · '+g.preco+' 🪙</button></div>'}).join("");
+    return '<div class="grid" style="gap:10px">'+rows+'</div>';
+  }
+  if(id==="capela")return '<div class="btn-row">'+
+    '<button class="btn primary" data-action="blessing" '+(S.bencao?"disabled":"")+'>✦ Receber a bênção da aurora'+(S.bencao?" (ativa)":"")+'</button>'+
+    '<button class="btn" data-action="chapel-heal">Descansar em silêncio (+20 de vida)</button></div>'+
+    '<p class="muted small">A bênção aumenta seu ataque e defesa no próximo combate.</p>';
+  if(id==="ines")return '<div class="btn-row"><button class="btn primary" data-action="tea">☕ Tomar chá com a Dona Inês (+25 de vida)</button></div>';
+  if(id==="portao")return '<div class="btn-row"><button class="btn primary" data-action="goto" data-id="mapa">Sair para a estrada (mapa)</button>'+
+    '<button class="btn" data-action="gate-duelist">Esperar um duelista errante</button></div>'+
+    '<p class="muted small">Duelistas também aparecem sozinhos nas viagens, sem avisar.</p>';
+  if(id==="praca")return '<div class="btn-row"><button class="btn" data-action="praca-event">Ouvir o movimento da praça</button></div>'+
+    '<p class="muted small">Eventos aleatórios acontecem na aldeia também.</p>';
+  return "";
+}
+/* ================= MISSÕES ================= */
+function genMissions(n){
+  var dests=Object.keys(REGIONS).filter(function(id){return id!=="pedrafirme"});
+  var out=[],used={};
+  for(var i=0;i<n;i++){
+    var t=pick(MISSION_TEMPLATES),dest=pick(dests),r=REGIONS[dest];
+    var key=t.titulo+dest;if(used[key]){i--;continue}used[key]=1;
+    var rankReq=Math.max(0,Math.min(RANKS.length-2,S.rankIdx+rnd(-0,1)+(r.nivel>2?1:0)));
+    if(S&&S.rankIdx===0)rankReq=rnd(0,1);
+    var diff=r.nivel+rankReq;
+    out.push({id:"m"+Date.now()+"_"+i+"_"+rnd(100,999),tipo:t.tipo,
+      titulo:t.titulo.replace("{dest}",r.nome.replace("Aldeia de ","")),
+      desc:t.desc.replace(/\{dest\}/g,r.nome),destino:dest,rankReq:rankReq,
+      ouro:28+diff*14+rnd(0,18),xp:34+diff*16,prestigio:7+diff*3,cristais:chance(0.45)?1:0});
+  }
+  /* cartaz especial: a ameaça do Lorde Demônio */
+  if(S&&!S.demonioDerrotado&&chance(0.85)){
+    out[0]={id:"demonio"+rnd(1000,9999),tipo:"demonio",titulo:"Servos do Lorde Demônio",
+      desc:"Cultistas de Vharok, o Lorde Demônio, foram vistos preparando um ritual para abrir caminho à destruição de Aldor. A Guilda pede que alguém acabe com isso — antes que ele domine o reino inteiro.",
+      destino:pick(dests),rankReq:Math.min(RANKS.length-2,S.rankIdx),ouro:70+S.rankIdx*25,
+      xp:80+S.rankIdx*30,prestigio:16+S.rankIdx*5,cristais:2};
+  }
+  return out;
+}
+function renderMissions(){
+  var active=activeMission?'<div class="panel" style="border-color:var(--teal2);margin-bottom:18px">'+
+    '<div class="tag" style="color:var(--teal2)">Missão ativa</div><h3 class="display" style="color:var(--gold2);font-size:1.3rem;margin:4px 0">'+esc(activeMission.titulo)+'</h3>'+
+    '<p class="muted">'+esc(activeMission.desc)+'</p><div class="btn-row">'+
+    '<button class="btn primary" data-action="go-mission">Viajar para '+REGIONS[activeMission.destino].nome+'</button>'+
+    '<button class="btn ghost" data-action="abandon-mission">Abandonar missão</button></div></div>':"";
+  var posters=missions.map(function(m){
+    var locked=S.rankIdx<m.rankReq;
+    return '<article class="poster"><span class="rank-req">'+RANKS[m.rankReq]+'</span>'+
+    '<div class="tag" style="color:#8a6420">Guilda dos Aventureiros · '+(m.tipo==="demonio"?"⚠ Ameaça ao reino":"Missão")+'</div>'+
+    '<h3>'+esc(m.titulo)+'</h3><p>'+esc(m.desc)+'</p>'+
+    '<p><b>Destino:</b> '+REGIONS[m.destino].nome+' · <b>Rank mínimo:</b> '+RANKS[m.rankReq]+'</p>'+
+    '<div class="rew"><span>🪙 '+m.ouro+' de ouro</span><span>★ '+m.xp+' XP</span><span>♜ +'+m.prestigio+' prestígio</span>'+
+    (m.cristais?'<span>◆ '+m.cristais+' cristal</span>':"")+'</div>'+
+    '<button class="btn '+(locked?"ghost":"primary")+'" data-action="accept-mission" data-id="'+m.id+'" '+(locked||activeMission?"disabled":"")+'>'+
+    (locked?"Rank insuficiente":activeMission?"Termine a missão ativa primeiro":"Aceitar e viajar")+'</button></article>'}).join("");
+  $("main").innerHTML='<div class="sec-head" style="margin-top:4px"><h2>Mural de Missões</h2>'+
+  '<button class="btn" data-action="refresh-missions">Novos cartazes (5 🪙)</button></div>'+
+  '<p class="muted" style="margin-top:0">Cartazes de pergaminho da Guilda. Aceitar uma missão inicia a viagem animada até o destino — '+
+  'e a estrada nunca é só a estrada.</p>'+active+
+  '<div class="grid g3">'+posters+'</div>'+
+  '<div class="panel" style="margin-top:20px;border-color:var(--red)"><h3 class="display" style="color:var(--red2)">☠ Vharok, o Lorde Demônio</h3>'+
+  (S.demonioDerrotado
+    ?'<p class="muted">Vharok caiu. O reino respira de novo — e as canções sobre você já começaram.</p>'
+    :'<p class="muted">Das profundezas do Abismo, Vharok quer <b>destruir tudo e dominar o Reino de Aldor</b>. '+
+     'Seus servos já rondam as estradas. A ameaça cresce a cada dia: <b class="gold">'+Math.min(100,S.ameaca)+'%</b>.</p>'+
+     '<div class="meter rose"><i style="width:'+Math.min(100,S.ameaca)+'%"></i></div>'+
+     '<p class="muted small">Suba de rank, junte cristais e fortaleça-se. O confronto final na <b>Fortaleza do Abismo</b> '+
+     'é recomendado a partir do rank <b class="gold">B</b> — mas a coragem não espera rank.</p>'+
+     '<div class="btn-row"><button class="btn danger" data-action="demon-final">☠ Enfrentar Vharok na Fortaleza do Abismo</button></div>')+
+  '</div><div style="height:20px"></div>';
+}
+function acceptMission(id){
+  var m=missions.filter(function(x){return x.id===id})[0];if(!m)return;
+  activeMission=m;missions=missions.filter(function(x){return x.id!==id});
+  diary("<b>"+esc(S.nome)+"</b> aceitou a missão “"+esc(m.titulo)+"”.");
+  toast("▤ Missão aceita: <b>"+esc(m.titulo)+"</b>");
+  travelTo(m.destino,{missao:true});
+}
+function resolveMissionArrival(){
+  var m=activeMission;if(!m)return;
+  var r=REGIONS[m.destino];
+  if(m.tipo==="entrega"&&chance(0.45)){
+    showSheet('<h2>Entrega concluída</h2><p>O pacote chegou selado e intacto a '+r.nome+'. '+
+    'O destinatário assina o recibo com alívio visível. “Você nem imagina o que tem aí dentro.” Melhor continuar sem imaginar.</p>'+
+    '<button class="btn primary" data-action="finish-mission">Receber recompensa</button>');
+    return;
+  }
+  var enemy;
+  if(m.tipo==="demonio"){
+    enemy={nome:"Cultista de Vharok",ic:"☠",hp:64+S.rankIdx*22+S.nivel*6,atk:12+S.rankIdx*2,def:3,
+      xp:m.xp,ouro:40,cristais:2,cor:"#8c2b1d",frase:"Vharok destruirá tudo! O reino cairá de joelhos!"};
+  }else{
+    var idx=Math.min(MONSTERS.length-1,Math.max(0,(r.nivel-1)*2+m.rankReq+rnd(0,1)));
+    enemy=makeEnemy(MONSTERS[idx],r.nivel+m.rankReq);
+    if(m.tipo==="escolta")enemy.nome="Saqueador da caravana";
+  }
+  startCombat(enemy,{tipo:"missao",titulo:m.titulo,
+    intro:m.tipo==="demonio"?"O ritual já começou: círculos de fogo, cânticos e um servo do Lorde Demônio guardando tudo."
+      :m.tipo==="escolta"?"A emboscada acontece na curva mais estreita da estrada. A caravana se encolhe atrás de você."
+      :"Você encontra o alvo da missão em "+r.nome+". É hora de trabalhar.",
+    onWin:function(){finishMission()},
+    onFlee:function(){toast("Você recua. A missão continua ativa — volte quando estiver pronto.");renderAll()}});
+}
+function finishMission(){
+  var m=activeMission;if(!m){closeSheet();renderAll();return}
+  activeMission=null;S.missoesFeitas++;
+  S.ouro+=m.ouro;S.cristais+=m.cristais;gainXP(m.xp);gainPrestige(m.prestigio);
+  gainRep(REGIONS[m.destino].reino,6);
+  if(m.tipo==="demonio"){S.ameaca=Math.max(0,S.ameaca-12);
+    diary("<b>"+esc(S.nome)+"</b> desfez um ritual dos servos de Vharok. A ameaça do Lorde Demônio recua.")}
+  else diary("<b>"+esc(S.nome)+"</b> concluiu a missão “"+esc(m.titulo)+"”.");
+  var stars=S.hp>S.maxHp*0.66?3:S.hp>S.maxHp*0.33?2:1;
+  if(missions.length<3)missions=missions.concat(genMissions(3));
+  showSheet('<div class="center"><div class="tag">Avaliação da Guilda</div>'+
+    '<div class="stars">'+"★".repeat(stars)+'<span style="color:var(--faint)">'+"★".repeat(3-stars)+'</span></div>'+
+    '<h2>Missão concluída!</h2><p class="muted">'+(stars===3?"“Trabalho impecável. A Guilda anota seu nome com orgulho.”":
+      stars===2?"“Bom trabalho, aventureiro. Continue assim.”":"“Você voltou vivo. Isso já conta como sucesso por aqui.”")+' — Marta</p></div>'+
+    '<div class="kv"><div class="cell"><div class="k">Ouro</div><div class="v">+'+m.ouro+'</div></div>'+
+    '<div class="cell"><div class="k">XP</div><div class="v">+'+m.xp+'</div></div>'+
+    '<div class="cell"><div class="k">Prestígio</div><div class="v">+'+m.prestigio+'</div></div>'+
+    (m.cristais?'<div class="cell"><div class="k">Cristais</div><div class="v">+'+m.cristais+'</div></div>':"")+'</div>'+
+    '<div class="btn-row" style="margin-top:16px"><button class="btn primary" data-action="goto" data-id="missoes">Voltar ao mural</button>'+
+    '<button class="btn" data-action="travel" data-id="pedrafirme">Voltar à aldeia</button></div>');
+  renderHUD();
+}
+/* ================= VIAGEM ================= */
+function travelTo(dest,opts){
+  opts=opts||{};
+  if(dest===region&&!opts.missao){toast("Você já está em "+REGIONS[dest].nome+".");return}
+  travel={dest:dest,missao:!!opts.missao,portal:!!opts.portal,step:0,encounterDone:!!opts.semEncontro};
+  showTravel();
+  advanceTravel();
+}
+function showTravel(){
+  var dest=REGIONS[travel.dest];
+  var frases=travel.portal?["O portal engole a luz ao redor…","Você ouve sua própria voz do outro lado. Não responde.","O mundo gira — e se ajeita em outro lugar."]
+    :["A estrada se desenrola sob seus pés…","Campos, pontes e o cheiro de chuva longe…","Um corvo acompanha você por um trecho. Boa companhia.","As placas apontam: "+dest.nome+", logo adiante."];
+  travel.frases=frases;
+  showSheet('<div class="tag">'+(travel.portal?"Atravessando o portal":"Viajando")+'</div>'+
+    '<h2>'+REGIONS[region].nome+' → '+dest.nome+'</h2>'+
+    '<div class="travel-road"><img src="assets/aldor.webp" alt="">'+
+    '<div class="travel-track"></div><div class="travel-token" id="travel-token">'+(travel.portal?"◉":"♞")+'</div>'+
+    '<div class="travel-flag">⚑</div></div>'+
+    '<p class="muted center" id="travel-text" style="min-height:1.6em">'+frases[0]+'</p>'+
+    '<div class="meter teal"><i id="travel-bar" style="width:4%"></i></div>');
+}
+function advanceTravel(){
+  if(!travel)return;
+  travel.step++;
+  var pct=Math.min(100,travel.step*22);
+  var bar=$("travel-bar"),tok=$("travel-token"),txt=$("travel-text");
+  if(bar)bar.style.width=pct+"%";
+  if(tok)tok.style.left=(6+pct*0.84)+"%";
+  if(txt&&travel.frases[Math.min(travel.frases.length-1,travel.step-1)])
+    txt.textContent=travel.frases[Math.min(travel.frases.length-1,travel.step-1)];
+  /* encontro no meio da estrada */
+  if(!travel.encounterDone&&travel.step===2){
+    travel.encounterDone=true;
+    var roll=Math.random();
+    if(roll<0.24){setTimeout(roadAmbush,650);return}
+    if(roll<0.42){setTimeout(function(){duelistChallenge(function(){resumeTravel()})},650);return}
+    if(roll<0.62){setTimeout(function(){showEvent(function(){resumeTravel()})},650);return}
+    if(roll<0.72&&!S.demonioDerrotado){setTimeout(demonMinion,650);return}
+  }
+  if(travel.step>=5){setTimeout(arriveTravel,520);return}
+  setTimeout(advanceTravel,620);
+}
+function resumeTravel(){if(!travel){renderAll();return}showTravel();travel.step=2;setTimeout(advanceTravel,500)}
+function arriveTravel(){
+  var dest=travel.dest,wasMission=travel.missao;
+  region=dest;travel=null;S.dia++;S.en=S.maxEn;
+  if(!S.demonioDerrotado)S.ameaca=Math.min(100,S.ameaca+2);
+  diary("<b>"+esc(S.nome)+"</b> chegou a "+REGIONS[dest].nome+" (dia "+S.dia+").");
+  closeSheet();renderHUD();
+  if(wasMission&&activeMission&&activeMission.destino===dest){resolveMissionArrival();return}
+  view=dest==="pedrafirme"?"aldeia":"mapa";renderAll();
+  toast("⚑ Você chegou a <b>"+REGIONS[dest].nome+"</b> · Dia "+S.dia);
+}
+function roadAmbush(){
+  var lider=pick(["Capitão dos Saqueadores","Saqueadora da Ponte","Barão da Estrada (autodeclarado)"]);
+  showSheet('<div class="tag" style="color:var(--red2)">Emboscada na estrada</div>'+
+    '<h2>⚔ Saqueadores!</h2><p>Três figuras saem das árvores. A da frente, que se apresenta como '+
+    '<b>'+lider+'</b>, sorri: “Pedágio, aventureiro. Ouro, ou a gente conversa de outro jeito.”</p>'+
+    '<div class="topic-grid">'+
+    '<button class="topic" data-action="ambush-fight">⚔ Lutar</button>'+
+    '<button class="topic" data-action="ambush-talk">💬 Negociar '+(S.classe==="ladino"?"(lábia de ladino)":"")+'</button>'+
+    '<button class="topic" data-action="ambush-pay">🪙 Pagar o pedágio (30 de ouro)</button>'+
+    '<button class="topic" data-action="ambush-flee">♞ Fugir '+(S.povo==="fera"?"(patas de homem-fera)":"")+'</button></div>');
+}
+function demonMinion(){
+  showSheet('<div class="tag" style="color:var(--red2)">O céu escurece por um instante</div>'+
+    '<h2>☠ Servo de Vharok</h2><p>Uma criatura de fumaça e brasas bloqueia a estrada, sussurrando com mil vozes: '+
+    '<i>“O Lorde Demônio destruirá tudo. Renda-se ao novo dono do reino.”</i></p>'+
+    '<div class="btn-row"><button class="btn danger" data-action="demon-minion-fight">⚔ Enfrentar a criatura</button>'+
+    '<button class="btn ghost" data-action="demon-minion-flee">Recuar pela estrada</button></div>');
+}
+/* ================= EVENTOS ================= */
+var pendingEventDone=null;
+function showEvent(done){
+  pendingEventDone=done||function(){renderAll()};
+  var ev=pick(EVENTS);
+  showSheet('<div class="tag">Evento inesperado</div><h2>'+ev.titulo+'</h2><p>'+ev.texto+'</p>'+
+    '<div class="topic-grid">'+ev.opcoes.map(function(o,i){
+      var dis=o.custo&&S.ouro<o.custo;
+      return '<button class="topic" data-action="event-choice" data-id="'+i+'" '+(dis?"disabled":"")+'>'+o.txt+'</button>'}).join("")+'</div>');
+  pendingEventDone.ev=ev;
+}
+function eventChoice(i){
+  var ev=pendingEventDone.ev,o=ev.opcoes[i],done=pendingEventDone;pendingEventDone=null;
+  if(o.custo)S.ouro-=o.custo;
+  if(o.ouro)S.ouro+=o.ouro;
+  if(o.cristais)S.cristais+=o.cristais;
+  if(o.pocao)S.pocoes+=o.pocao;
+  if(o.cura)heal(o.cura);
+  if(o.dano)hurt(o.dano);
+  if(o.prestigio)gainPrestige(o.prestigio);
+  gainXP(6);
+  diary("<b>"+esc(S.nome)+"</b> — "+ev.titulo.toLowerCase()+" na estrada.");
+  showSheet('<h2>'+ev.titulo+'</h2><p>'+o.res+'</p>'+
+    '<button class="btn primary" data-action="event-done">Seguir viagem</button>');
+  pendingEventDone=done;renderHUD();
+}
+/* ================= COMBATE / ARENA ================= */
+function makeEnemy(base,scale){
+  var s=1+(scale-1)*0.28+S.rankIdx*0.12;
+  return {nome:base.nome,ic:base.ic,hp:Math.round(base.hp*s),maxHp:Math.round(base.hp*s),
+    atk:Math.round(base.atk*(1+(scale-1)*0.16)),def:base.def,xp:Math.round(base.xp*s),
+    ouro:base.ouro,cristais:base.cristais,cor:"#8c2b1d"};
+}
+function lootMonster(e){
+  S.monstros++;S.ouro+=e.ouro;S.cristais+=e.cristais;gainXP(e.xp);gainPrestige(3);
+  diary("<b>"+esc(S.nome)+"</b> derrotou "+e.nome+" e coletou "+e.cristais+" cristal(is) para a Guilda.");
+  showSheet('<div class="center"><h2>Vitória!</h2><p class="muted">'+e.nome+' caiu. A estrada fica um pouco mais segura.</p></div>'+
+    '<div class="kv"><div class="cell"><div class="k">Ouro</div><div class="v">+'+e.ouro+'</div></div>'+
+    '<div class="cell"><div class="k">XP</div><div class="v">+'+e.xp+'</div></div>'+
+    '<div class="cell"><div class="k">Cristais</div><div class="v">+'+e.cristais+' ◆</div></div></div>'+
+    '<p class="muted small">Cristais servem para a promoção de rank na Guilda.</p>'+
+    '<button class="btn primary" data-action="close-render">Seguir</button>');
+  renderHUD();
+}
+function powerCards(){
+  var c=CLASSES[S.classe];
+  var spec={
+    humano:{nome:"Grito de Aldor",ic:"♜",desc:"Inspiração do reino: dano e +energia.",pow:11,cost:2},
+    elfo:{nome:"Flecha da Mata",ic:"❧",desc:"Tiro guiado pela floresta, crítico alto.",pow:13,cost:2},
+    anao:{nome:"Martelo de Pedraferro",ic:"⚒",desc:"Peso de montanha num golpe só.",pow:14,cost:3},
+    fera:{nome:"Garras Selvagens",ic:"♞",desc:"Dois golpes rápidos de fera.",pow:12,cost:2},
+    gnomo:{nome:"Engenhoca Explosiva",ic:"⚙",desc:"Ninguém sabe como funciona. Funciona.",pow:15,cost:2},
+    orc:{nome:"Fúria de Presa Firme",ic:"♟",desc:"Força bruta que racha escudos.",pow:16,cost:3}
+  }[S.povo];
+  return [
+   {id:"atk",cls:"atk",nome:"Ataque",ic:"⚔",desc:"Golpe direto com sua arma.",pow:8,cost:0},
+   {id:"skill",cls:"skill",nome:c.skill,ic:c.ic,desc:c.skillDesc,pow:c.skillPow,cost:c.skillCost},
+   {id:"def",cls:"def",nome:"Defender",ic:"🛡",desc:"Reduz o próximo dano e recupera energia.",pow:0,cost:0},
+   {id:"spec",cls:"spec",nome:spec.nome,ic:spec.ic,desc:spec.desc,pow:spec.pow,cost:S.povo==="gnomo"?Math.max(1,spec.cost-1):spec.cost}
+  ];
+}
+function startCombat(enemy,opts){
+  opts=opts||{};
+  combat={enemy:enemy,tipo:opts.tipo||"monstro",titulo:opts.titulo||"Combate",
+    onWin:opts.onWin||function(){lootMonster(enemy)},
+    onLose:opts.onLose||null,onFlee:opts.onFlee||null,
+    aposta:opts.aposta||0,semFuga:!!opts.semFuga,turno:"voce",defendendo:false,
+    log:[opts.intro||(enemy.nome+" surge diante de você!")],busy:false,anim:"",floatMe:"",floatFoe:""};
+  if(enemy.frase)combat.log.push("“"+enemy.frase+"”");
+  renderCombat();
+}
+function renderCombat(){
+  var e=combat.enemy,p=PEOPLES[S.povo],c=CLASSES[S.classe];
+  var cards=powerCards().map(function(card){
+    var dis=combat.busy||combat.turno!=="voce"||S.en<card.cost*4;
+    return '<button class="pcard '+card.cls+'" data-action="play-card" data-id="'+card.id+'" '+(dis?"disabled":"")+'>'+
+    '<span class="cost" title="Custo de energia">'+card.cost+'</span><span class="pc-ic">'+card.ic+'</span>'+
+    '<h4>'+card.nome+'</h4><p>'+card.desc+'</p>'+
+    (card.pow?'<p style="color:var(--gold2);font-weight:700;margin-top:5px">Poder '+card.pow+'</p>':"")+'</button>'}).join("");
+  showSheet('<div class="tag">'+esc(combat.titulo)+(combat.aposta?' · Aposta de '+combat.aposta+' 🪙 (paga o dobro)':"")+'</div>'+
+  '<div class="arena"><div class="arena-floor"></div><div class="fighters">'+
+    '<div class="fighter me '+(combat.turno==="voce"?"turn":"")+(S.hp<S.maxHp*0.28?" low":"")+'" id="fig-me">'+
+      '<div class="fig">'+c.ic+(combat.floatMe?'<span class="dmg-float'+(combat.floatMe[0]==="+"?" heal":"")+'">'+combat.floatMe+'</span>':"")+'</div>'+
+      '<div class="fname">'+esc(S.nome)+'</div><div class="fsub">'+p.nome+' '+c.nome+' · Rank '+rankName()+'</div>'+
+      '<div class="bar hp"><i style="width:'+Math.max(0,S.hp/S.maxHp*100)+'%"></i><span>'+Math.ceil(S.hp)+' / '+S.maxHp+'</span></div>'+
+      '<div class="bar en" style="margin-top:5px"><i style="width:'+(S.en/S.maxEn*100)+'%"></i><span>Energia '+Math.floor(S.en)+'</span></div>'+
+      '<div class="fsub" style="margin-top:5px">ATQ '+(S.atk+(S.bencao?3:0))+' · DEF '+(S.def+(S.bencao?2:0))+(S.bencao?" · ✦ abençoado":"")+'</div></div>'+
+    '<div class="vs">VS</div>'+
+    '<div class="fighter foe '+(combat.turno==="inimigo"?"turn":"")+(e.hp<e.maxHp*0.28?" low":"")+'" id="fig-foe">'+
+      '<div class="fig">'+e.ic+(combat.floatFoe?'<span class="dmg-float">'+combat.floatFoe+'</span>':"")+'</div>'+
+      '<div class="fname">'+esc(e.nome)+'</div><div class="fsub">'+(e.sub||"Ameaça da estrada")+'</div>'+
+      '<div class="bar hp"><i style="width:'+Math.max(0,e.hp/e.maxHp*100)+'%"></i><span>'+Math.max(0,Math.ceil(e.hp))+' / '+e.maxHp+'</span></div>'+
+      '<div class="fsub" style="margin-top:5px">ATQ '+e.atk+' · DEF '+e.def+'</div></div>'+
+  '</div></div>'+
+  '<div class="combat-log" id="combat-log">'+combat.log.slice(-6).map(function(l){return "<p>"+l+"</p>"}).join("")+'</div>'+
+  '<div class="hand">'+cards+'</div>'+
+  '<div class="btn-row" style="margin-top:12px">'+
+    '<button class="btn teal" data-action="combat-potion" '+(S.pocoes>0&&!combat.busy&&combat.turno==="voce"?"":"disabled")+'>🧪 Poção ('+S.pocoes+') · +45 de vida</button>'+
+    (combat.semFuga?'<span class="chip">Sem fuga neste combate</span>'
+      :'<button class="btn ghost" data-action="combat-flee" '+(combat.busy?"disabled":"")+'>Abandonar / fugir</button>')+
+  '</div><p class="muted small">Cartas de poder custam energia (o número no círculo). Defender e atacar básico recuperam energia.</p>',true);
+  var log=$("combat-log");if(log)log.scrollTop=log.scrollHeight;
+  if(combat.anim){var el=$(combat.anim.id);if(el)el.classList.add(combat.anim.cls);combat.anim=""}
+  combat.floatMe="";combat.floatFoe="";
+}
+function playCard(id){
+  if(!combat||combat.busy||combat.turno!=="voce")return;
+  var card=powerCards().filter(function(x){return x.id===id})[0];
+  var cost=card.cost*4;
+  if(S.en<cost){toast("Energia insuficiente para essa carta.");return}
+  S.en-=cost;combat.busy=true;
+  var e=combat.enemy;
+  if(id==="def"){
+    combat.defendendo=true;S.en=Math.min(S.maxEn,S.en+14);
+    combat.log.push("<b>"+esc(S.nome)+"</b> levanta a guarda e recupera o fôlego.");
+    combat.anim={id:"fig-me",cls:"shake"};
+  }else{
+    var critChance=S.crit+(id==="spec"&&S.povo==="elfo"?18:0)+(S.classe==="ladino"&&id==="skill"?30:0);
+    var crit=chance(critChance/100);
+    var raw=S.atk+(S.bencao?3:0)+card.pow+rnd(-2,4);
+    if(id==="skill"&&S.classe==="guerreiro")raw+=Math.floor(e.def/2);
+    var dmg=Math.max(2,raw-e.def);
+    if(crit)dmg=Math.round(dmg*1.7);
+    e.hp-=dmg;
+    if(id==="atk")S.en=Math.min(S.maxEn,S.en+6);
+    if(id==="spec"&&S.povo==="humano")S.en=Math.min(S.maxEn,S.en+10);
+    combat.log.push("<b>"+esc(S.nome)+"</b> usa <b>"+card.nome+"</b>"+(crit?" — <b>CRÍTICO!</b>":"")+" e causa <b>"+dmg+"</b> de dano.");
+    combat.anim={id:"fig-me",cls:"lunge-r"};combat.floatFoe="-"+dmg;
+  }
+  renderCombat();renderHUD();
+  setTimeout(function(){
+    if(!combat)return;
+    if(e.hp<=0){combatWin();return}
+    enemyTurn();
+  },720);
+}
+function enemyTurn(){
+  if(!combat)return;
+  combat.turno="inimigo";renderCombat();
+  setTimeout(function(){
+    if(!combat)return;
+    var e=combat.enemy;
+    var special=chance(0.22);
+    var raw=e.atk+rnd(-2,4)+(special?7:0);
+    var dmg=Math.max(1,raw-(S.def+(S.bencao?2:0)));
+    if(combat.defendendo){dmg=Math.max(1,Math.round(dmg*0.35));combat.defendendo=false;
+      combat.log.push("Sua defesa amortece o golpe!")}
+    S.hp-=dmg;
+    combat.log.push("<b>"+esc(e.nome)+"</b> "+(special?"usa um golpe especial":"ataca")+" e causa <b>"+dmg+"</b> de dano.");
+    combat.anim={id:"fig-foe",cls:"lunge-l"};combat.floatMe="-"+dmg;
+    combat.turno="voce";combat.busy=false;
+    S.en=Math.min(S.maxEn,S.en+5);
+    renderCombat();renderHUD();
+    if(S.hp<=0)setTimeout(combatLose,800);
+  },760);
+}
+function combatWin(){
+  var c=combat;combat=null;S.bencao=false;
+  gainPrestige(c.tipo==="duelo"||c.tipo==="arena"?6:2);
+  c.onWin(c.enemy);
+}
+function combatLose(){
+  var c=combat;combat=null;S.bencao=false;
+  if(c&&c.onLose){c.onLose();return}
+  var perda=Math.min(S.ouro,Math.round(S.ouro*0.15)+10);
+  S.ouro-=perda;S.hp=Math.ceil(S.maxHp*0.5);S.en=S.maxEn;region="pedrafirme";view="aldeia";spot="pousada";S.dia++;
+  if(!S.demonioDerrotado)S.ameaca=Math.min(100,S.ameaca+3);
+  diary("<b>"+esc(S.nome)+"</b> caiu em combate e acordou na Pousada do Javali Dourado.");
+  showSheet('<h2>Você caiu…</h2><p>Moradores te arrastaram de volta a Pedrafirme. Você acorda na pousada, '+
+    'com metade da vida, <b>'+perda+' de ouro</b> a menos e uma história para contar. Dia '+S.dia+'.</p>'+
+    '<p class="muted">Descanse, melhore o equipamento na forja e tente de novo. Todo herói de rank SS já caiu alguma vez.</p>'+
+    '<button class="btn primary" data-action="close-render">Levantar</button>');
+  renderHUD();
+}
+function combatFlee(){
+  if(!combat)return;
+  var ok=chance(S.povo==="fera"||S.classe==="ladino"?0.85:0.65);
+  var c=combat;
+  if(ok){combat=null;S.bencao=false;
+    if(c.onFlee)c.onFlee();else{closeSheet();renderAll();toast("Você escapou por pouco.")}}
+  else{combat.log.push("<b>"+esc(combat.enemy.nome)+"</b> bloqueia sua fuga!");
+    combat.busy=true;renderCombat();setTimeout(enemyTurn,650)}
+}
+/* arena de duelos */
+function renderArena(){
+  var ops=DUELISTS.map(function(d,i){
+    var m=S.memorias["duelista_"+i];
+    return '<div class="npc-row"><div class="npc-av" style="background:'+d.cor+'">'+d.ic+'</div>'+
+    '<div class="grow"><b>'+d.nome+'</b> <span class="rank-badge">'+d.rank+'</span>'+
+    '<div class="small muted">'+PEOPLES[d.povo].nome+' de '+PEOPLES[d.povo].reino+
+    (m&&m.duelos?' · vocês já duelaram '+m.duelos+'x (você venceu '+m.vitorias+')':'')+'</div>'+
+    '<div class="small" style="font-style:italic">“'+d.frase+'”</div></div>'+
+    '<button class="btn primary" data-action="arena-challenge" data-id="'+i+'">Desafiar</button></div>'}).join("");
+  $("main").innerHTML='<div class="sec-head" style="margin-top:4px"><h2>Arena de Duelos</h2>'+
+  '<span class="chip gold">'+S.duelosVencidos+' duelos vencidos</span></div>'+
+  '<p class="muted" style="margin-top:0">Combate com <b>cartas de poder</b>: ataque, habilidade de classe, defesa e a carta especial do seu povo. '+
+  'Duelistas errantes também te desafiam nas estradas — aqui, você escolhe o oponente e a aposta.</p>'+
+  '<div class="grid" style="gap:10px">'+ops+'</div>'+
+  '<div class="panel" style="margin-top:18px"><h3 class="display" style="color:var(--gold2)">Treino contra monstros</h3>'+
+  '<p class="muted">A Guilda mantém criaturas capturadas para treino. Cristais de verdade, risco de verdade.</p>'+
+  '<button class="btn" data-action="arena-monster">⚔ Treinar contra um monstro</button></div><div style="height:20px"></div>';
+}
+function duelistEnemy(d){
+  var tier=RANKS.indexOf(d.rank);
+  var hp=58+tier*20+S.nivel*4;
+  return {nome:d.nome,ic:d.ic,hp:hp,maxHp:hp,atk:10+tier*2,def:2+Math.floor(tier/2),
+    xp:45+tier*22,ouro:30+tier*18,cristais:1,cor:d.cor,frase:d.frase,
+    sub:PEOPLES[d.povo].nome+" · Rank "+d.rank+" · "+PEOPLES[d.povo].reino};
+}
+function duelistChallenge(done,idx){
+  var i=(idx===undefined)?rnd(0,DUELISTS.length-1):idx;
+  var d=DUELISTS[i],m=mem("duelista_"+i);
+  var aposta=Math.min(S.ouro,20+RANKS.indexOf(d.rank)*15);
+  showSheet('<div class="tag">Desafio de duelo</div>'+
+  '<div class="arena"><div class="fighters">'+
+    '<div class="fighter me"><div class="fig">'+CLASSES[S.classe].ic+'</div><div class="fname">'+esc(S.nome)+'</div>'+
+    '<div class="fsub">'+PEOPLES[S.povo].nome+' · Rank '+rankName()+'</div></div>'+
+    '<div class="vs">VS</div>'+
+    '<div class="fighter foe"><div class="fig">'+d.ic+'</div><div class="fname">'+d.nome+'</div>'+
+    '<div class="fsub">'+PEOPLES[d.povo].nome+' · Rank '+d.rank+'</div></div></div></div>'+
+  '<p style="font-style:italic">“'+d.frase+'”</p>'+
+  (m.duelos?'<p class="muted small">Vocês já duelaram '+m.duelos+' vez(es). '+(m.vitorias>m.derrotas?"Ele quer revanche.":m.derrotas>m.vitorias?"Ele lembra que venceu você.":"Está tudo empatado entre vocês.")+'</p>':"")+
+  '<p class="muted">Em jogo: prestígio da Guilda'+(aposta>0?' e, se apostar, <b class="gold">'+aposta+' de ouro que pagam o dobro</b>':'')+'.</p>'+
+  '<div class="topic-grid">'+
+  '<button class="topic" data-action="duel-accept" data-id="'+i+'">⚔ Aceitar o duelo</button>'+
+  (aposta>0?'<button class="topic" data-action="duel-bet" data-id="'+i+'">🪙 Aceitar apostando '+aposta+' de ouro</button>':"")+
+  '<button class="topic" data-action="duel-talk" data-id="'+i+'">💬 Conversar antes</button>'+
+  '<button class="topic" data-action="duel-provoke" data-id="'+i+'">🔥 Provocar</button>'+
+  '<button class="topic" data-action="duel-refuse">Recusar com educação</button></div>');
+  dialogue={duelDone:done||null,duelIdx:i,aposta:aposta};
+}
+function startDuel(i,aposta,provocado){
+  var d=DUELISTS[i],m=mem("duelista_"+i),done=dialogue?dialogue.duelDone:null;
+  if(aposta>0){if(S.ouro<aposta){toast("Ouro insuficiente para a aposta.");return}S.ouro-=aposta}
+  var enemy=duelistEnemy(d);
+  if(provocado){enemy.atk+=2;enemy.frase="Você vai engolir essa provocação!"}
+  m.conheceu=m.conheceu||S.dia;m.ultimaVez=S.dia;
+  startCombat(enemy,{tipo:"duelo",titulo:"Duelo contra "+d.nome,aposta:aposta,
+    onWin:function(e){
+      m.duelos++;m.vitorias++;S.duelosVencidos++;
+      var ganho=aposta>0?aposta*2:e.ouro;
+      S.ouro+=ganho;gainXP(e.xp);gainPrestige(8);
+      diary("<b>"+esc(S.nome)+"</b> venceu o duelo contra "+d.nome+".");
+      showSheet('<div class="center"><h2>Vitória no duelo!</h2><p class="muted">“Boa luta, '+esc(S.nome)+'. '+
+        (m.duelos>1?"Você continua me surpreendendo.":"Vou lembrar do seu nome.")+'” — '+d.nome+'</p></div>'+
+        '<div class="kv"><div class="cell"><div class="k">Ouro</div><div class="v">+'+ganho+'</div></div>'+
+        '<div class="cell"><div class="k">XP</div><div class="v">+'+e.xp+'</div></div>'+
+        '<div class="cell"><div class="k">Prestígio</div><div class="v">+8</div></div></div>'+
+        '<button class="btn primary" data-action="duel-done" style="margin-top:14px">Seguir</button>');
+      dialogue={duelDone:done};renderHUD();
+    },
+    onLose:function(){
+      m.duelos++;m.derrotas++;S.hp=Math.ceil(S.maxHp*0.35);
+      showSheet('<h2>Derrota honrosa</h2><p>'+d.nome+' para o golpe final a um dedo do seu rosto e estende a mão: '+
+        '“Levanta, '+esc(S.nome)+'. A gente se encontra de novo.”'+(aposta>0?' A aposta de '+aposta+' de ouro fica com ele.':'')+'</p>'+
+        '<button class="btn primary" data-action="duel-done">Levantar</button>');
+      dialogue={duelDone:done};renderHUD();
+    },
+    onFlee:function(){toast(d.nome+" dá de ombros: “Outro dia, então.”");
+      if(done)done();else renderAll()}});
+}
+/* ================= NPCs: CONVERSA E MEMÓRIA ================= */
+function npcById(id){return NPCS.filter(function(n){return n.id===id})[0]}
+function greeting(n,m){
+  var first=n.nome.split(",")[0];
+  if(!m.conheceu)return n.fala;
+  var partes=[];
+  var dias=S.dia-(m.ultimaVez||S.dia);
+  if(dias>=3)partes.push(esc(S.nome)+"! Fazia "+dias+" dias que você não aparecia. Comecei a me preocupar.");
+  else if(dias===1)partes.push("De volta tão cedo, "+esc(S.nome)+"? Gosto assim.");
+  else partes.push(esc(S.nome)+", que bom te ver de novo.");
+  if(m.snapRank!==null&&S.rankIdx>m.snapRank)
+    partes.push("E olha só: rank "+rankName()+" agora! Lembro quando você era "+RANKS[m.snapRank]+".");
+  else if(m.snapNivel!==null&&S.nivel>m.snapNivel)
+    partes.push("Você está mais forte desde a última vez, dá para ver.");
+  if(m.snapMissoes!==null&&S.missoesFeitas>m.snapMissoes)
+    partes.push("Ouvi falar das suas missões. A aldeia inteira comenta.");
+  if(m.presentes>0&&chance(0.6))partes.push("Ainda guardo seu presente com carinho, viu?");
+  if(m.ajudas>0&&chance(0.5))partes.push("Não esqueci da sua ajuda. Gente assim é rara.");
+  if(m.fatos.length&&chance(0.55))partes.push("Aliás, lembro que você me contou: “"+esc(pick(m.fatos))+"”.");
+  if(S.demonioDerrotado&&chance(0.7))partes.push("Você derrotou o Lorde Demônio! Ainda não acredito que conheço a lenda pessoalmente.");
+  return partes.join(" ");
+}
+function openDialogue(id,line){
+  var n=npcById(id),m=mem(id),p=PEOPLES[n.povo];
+  var fala=line||greeting(n,m);
+  if(!m.conheceu){m.conheceu=S.dia;diary("<b>"+esc(S.nome)+"</b> conheceu "+esc(n.nome)+".")}
+  dialogue={npc:id};
+  var hearts=Math.min(5,Math.floor(m.amizade/20));
+  showSheet('<button class="close-x" data-action="close-render" aria-label="Fechar conversa">✕</button>'+
+  '<div class="npc-row" style="border:none;background:none;padding:0"><div class="npc-av" style="background:'+n.cor+';width:60px;height:60px;flex-basis:60px;font-size:1.5rem">'+esc(n.nome.charAt(0))+'</div>'+
+  '<div class="grow"><h2 style="margin:0">'+esc(n.nome)+'</h2>'+
+  '<div class="small muted">'+p.nome+' · '+n.papel+' · '+p.reino+'</div>'+
+  '<div class="hearts">'+"♥".repeat(hearts)+'<span style="color:var(--faint)">'+"♥".repeat(5-hearts)+'</span>'+
+  ' <span class="small muted">amizade '+m.amizade+'</span></div></div></div>'+
+  '<div class="bubble"><div class="who">'+esc(n.nome.split(",")[0])+'</div><p>'+fala+'</p></div>'+
+  '<div class="topic-grid">'+
+  '<button class="topic" data-action="npc-chat">💬 Conversar</button>'+
+  '<button class="topic" data-action="npc-rumor">👂 Pedir um boato</button>'+
+  '<button class="topic" data-action="npc-help">🤝 Oferecer ajuda</button>'+
+  '<button class="topic" data-action="npc-compliment">★ Elogiar</button>'+
+  '<button class="topic" data-action="npc-gift">🎁 Dar um presente</button>'+
+  '<button class="topic" data-action="npc-memory">🧠 O que você lembra de mim?</button>'+
+  '<button class="topic" data-action="npc-duel">⚔ Duelo amistoso</button>'+
+  '<button class="topic" data-action="close-render">Despedir-se</button></div>'+
+  '<div class="tell-row"><input id="tell-input" maxlength="120" placeholder="Conte algo pessoal… ex.: meu sonho é virar rank SS" aria-label="Contar algo pessoal">'+
+  '<button class="btn teal" data-action="npc-tell">Contar</button></div>'+
+  '<p class="muted small">O que você contar aqui, só '+esc(n.nome.split(",")[0])+' vai guardar na memória.</p>');
+  m.ultimaVez=S.dia;m.snapNivel=S.nivel;m.snapRank=S.rankIdx;m.snapMissoes=S.missoesFeitas;
+  renderHUD();
+}
+function memoryText(n,m){
+  var itens=[];
+  itens.push("A gente se conheceu no dia "+m.conheceu+" da sua jornada.");
+  if(m.conversas)itens.push("Já conversamos "+m.conversas+" vez(es).");
+  if(m.presentes)itens.push("Você me deu "+m.presentes+" presente(s). Guardo todos.");
+  if(m.elogios)itens.push("Você me elogiou "+m.elogios+" vez(es). Não esqueci de nenhum.");
+  if(m.ajudas)itens.push("Você me ajudou "+m.ajudas+" vez(es) quando eu precisei.");
+  if(m.duelos)itens.push("Duelamos "+m.duelos+" vez(es): você venceu "+m.vitorias+", eu venci "+m.derrotas+".");
+  m.fatos.forEach(function(f){itens.push("Você me contou: “"+esc(f)+"”.")});
+  itens.push("Hoje você é "+PEOPLES[S.povo].nome.toLowerCase()+" "+CLASSES[S.classe].nome.toLowerCase()+
+    ", nível "+S.nivel+", rank "+rankName()+", com "+S.missoesFeitas+" missão(ões) cumprida(s).");
+  if(S.demonioDerrotado)itens.push("E você derrotou Vharok, o Lorde Demônio. Isso eu conto para todo mundo.");
+  return itens;
+}
+function npcAction(kind){
+  var n=npcById(dialogue.npc),m=mem(n.id);
+  var first=n.nome.split(",")[0];
+  if(kind==="chat"){
+    m.conversas++;m.amizade=Math.min(100,m.amizade+3);
+    var linhas=[
+      "Me conta da estrada, "+esc(S.nome)+". Aqui as novidades chegam a cavalo cansado.",
+      "Você já ouviu falar dos lugares com '?' nos mapas antigos? Ruínas, dungeons, portais… quem descobre, fica rico ou famoso. Às vezes os dois.",
+      "O Lorde Demônio anda nos boatos de todo mundo. Se Vharok dominar Aldor, não sobra aldeia para contar história. Ainda bem que tem gente como você.",
+      "Rank "+rankName()+" já, hein? A Marta da Guilda fala de você com um orgulho que ela tenta esconder.",
+      "Cada povo tem seu dom: anão forja, elfo cura, homem-fera rastreia, gnomo inventa, orc constrói, humano… conversa. E olha que conversa resolve muita coisa.",
+      m.fatos.length?"Ainda penso naquilo que você me contou: “"+esc(m.fatos[m.fatos.length-1])+"”. Obrigado por confiar.":"Você é do tipo que ouve antes de falar. Isso é raro e vale ouro."
+    ];
+    openDialogue(n.id,pick(linhas));
+  }
+  else if(kind==="rumor"){m.conversas++;m.amizade=Math.min(100,m.amizade+2);openDialogue(n.id,n.boato)}
+  else if(kind==="compliment"){
+    m.elogios++;m.amizade=Math.min(100,m.amizade+6);
+    var resp=m.elogios>2?"Você e seus elogios, "+esc(S.nome)+"… continua, eu deixo."
+      :pick(["Ora, obrigado, "+esc(S.nome)+"! Você sabe como alegrar o dia de alguém.",
+             "Fiquei até sem graça. Gente gentil assim devia ser rank SS só por isso."]);
+    openDialogue(n.id,resp);
+  }
+  else if(kind==="help"){
+    m.ajudas++;m.amizade=Math.min(100,m.amizade+10);gainPrestige(4);gainXP(14);
+    gainRep(REGIONS[region]?REGIONS[region].reino:"aldor",3);
+    diary("<b>"+esc(S.nome)+"</b> ajudou "+esc(n.nome)+".");
+    openDialogue(n.id,n.ajuda+"<br><br><i>Você ajuda sem pensar duas vezes. "+first+" agradece de coração — e a Guilda ouve falar disso (+4 de prestígio).</i>");
+  }
+  else if(kind==="memory"){
+    var itens=memoryText(n,m);
+    showSheet('<button class="close-x" data-action="npc-back" aria-label="Voltar">✕</button>'+
+    '<div class="tag">Memória de '+esc(first)+'</div><h2>O que eu lembro de você</h2>'+
+    '<div class="bubble"><div class="who">'+esc(first)+'</div>'+
+    itens.map(function(i){return "<p>• "+i+"</p>"}).join("")+'</div>'+
+    '<button class="btn primary" data-action="npc-back">Continuar conversando</button>');
+  }
+  else if(kind==="gift"){
+    var have=GIFTS.filter(function(g){return S.presentes[g.id]>0});
+    if(!have.length){
+      openDialogue(n.id,"Você revira a mochila e não acha presente nenhum. "+first+" finge que não percebeu. <i>Compre presentes no mercado da aldeia.</i>");
+      return;
+    }
+    showSheet('<div class="tag">Presente para '+esc(first)+'</div><h2>🎁 Escolha um presente</h2>'+
+    '<div class="grid" style="gap:10px">'+have.map(function(g){
+      return '<button class="topic" data-action="npc-give" data-id="'+g.id+'">'+g.ic+' '+g.nome+' (você tem '+S.presentes[g.id]+')</button>'}).join("")+'</div>'+
+    '<button class="btn ghost" data-action="npc-back" style="margin-top:12px">Voltar</button>');
+  }
+  else if(kind==="duel"){
+    var enemy={nome:n.nome.split(",")[0],ic:"⚔",hp:52+S.nivel*7,atk:9+Math.floor(S.nivel*1.2),def:2,
+      xp:35,ouro:0,cristais:0,sub:PEOPLES[n.povo].nome+" · "+n.papel,
+      frase:"Um duelo amistoso, "+S.nome+". Sem rancor, só treino!"};
+    startCombat(enemy,{tipo:"npc-duelo",titulo:"Duelo amistoso com "+first,
+      onWin:function(){m.duelos++;m.vitorias++;m.amizade=Math.min(100,m.amizade+8);gainXP(35);
+        openDialogue(n.id,"Você venceu, "+esc(S.nome)+"! Que luta bonita. Vou lembrar disso — e treinar para a revanche.")},
+      onLose:function(){m.duelos++;m.derrotas++;S.hp=Math.ceil(S.maxHp*0.4);m.amizade=Math.min(100,m.amizade+5);
+        openDialogue(n.id,"Desta vez eu levei, "+esc(S.nome)+". Levanta, bebe uma água. A gente treina de novo quando quiser.")},
+      onFlee:function(){openDialogue(n.id,"Tudo bem, sem duelo hoje. A amizade continua a mesma.")}});
+  }
+}
+function npcGive(giftId){
+  var n=npcById(dialogue.npc),m=mem(n.id);
+  var g=GIFTS.filter(function(x){return x.id===giftId})[0];
+  if(S.presentes[giftId]<=0)return;
+  S.presentes[giftId]--;m.presentes++;
+  var ganho=giftId==="cristal"?16:giftId==="livro"?12:9;
+  m.amizade=Math.min(100,m.amizade+ganho);
+  diary("<b>"+esc(S.nome)+"</b> deu "+g.nome.toLowerCase()+" para "+esc(n.nome)+".");
+  openDialogue(n.id,"Para mim? "+g.ic+" "+g.nome+"! "+esc(S.nome)+", você lembra das pessoas de um jeito raro. "+
+    "Eu também vou lembrar disso. <i>(amizade +"+ganho+")</i>");
+}
+function npcTell(){
+  var n=npcById(dialogue.npc),m=mem(n.id);
+  var txt=($("tell-input").value||"").trim();
+  if(!txt){toast("Escreva algo para contar.");return}
+  m.fatos.push(txt);if(m.fatos.length>6)m.fatos.shift();
+  m.amizade=Math.min(100,m.amizade+5);m.conversas++;
+  diary("<b>"+esc(S.nome)+"</b> contou algo pessoal para "+esc(n.nome)+".");
+  var resp="Obrigado por me contar isso, "+esc(S.nome)+". Guardo comigo — e vou lembrar quando a gente se encontrar de novo.";
+  if(/sonho|quero|rank ss|lend/i.test(txt))resp="Um sonho desses merece ser guardado com cuidado, "+esc(S.nome)+". Vou torcer por você — e cobrar notícias.";
+  if(/medo|triste|cansad/i.test(txt))resp="Ei… obrigado por confiar em mim, "+esc(S.nome)+". Todo herói sente isso. Você não está sozinho nessa estrada.";
+  if(/demon|vharok/i.test(txt))resp="Vharok assusta todo mundo, "+esc(S.nome)+". Mas enquanto houver quem enfrente o Lorde Demônio, Aldor não cai.";
+  openDialogue(n.id,resp+"<br><i>“"+esc(txt)+"” — guardado na memória de "+esc(n.nome.split(",")[0])+".</i>");
+}
+/* ================= SEGREDOS / DUNGEONS / EXAME / DEMÔNIO ================= */
+function openSecret(id){
+  var s=SECRETS[id],found=S.segredosDescobertos[id];
+  if(!found){
+    showSheet('<div class="center"><div style="font-size:3.4rem;color:#c9a7ef;font-family:Cinzel,serif;font-weight:900">?</div>'+
+    '<h2>Um lugar que não está nos mapas</h2><p class="muted">Algo antigo espera aqui. Pode ser uma ruína com tesouro, '+
+    'uma dungeon de três câmaras ou um portal para o outro lado do reino. Nível recomendado: '+s.nivel+'.</p>'+
+    '<div class="btn-row" style="justify-content:center"><button class="btn primary" data-action="discover-secret" data-id="'+id+'">Investigar o ?</button>'+
+    '<button class="btn ghost" data-action="close-render">Voltar depois</button></div></div>');
+    return;
+  }
+  showSheet('<div class="tag">Lugar secreto descoberto</div><h2>'+s.nome+'</h2><p class="muted">'+s.desc+'</p>'+
+  (S.segredosLimpos[id]?'<p class="muted">Você já explorou este lugar a fundo. Ele guarda só silêncio agora.</p>'
+    :'<div class="btn-row"><button class="btn primary" data-action="discover-secret" data-id="'+id+'">'+
+     (s.tipo==="portal"?"Atravessar o portal":s.tipo==="dungeon"?"Entrar na dungeon":"Explorar as ruínas")+'</button></div>')+
+  '<button class="btn ghost" data-action="close-render" style="margin-top:10px">Voltar</button>');
+}
+function discoverSecret(id){
+  var s=SECRETS[id];
+  if(!S.segredosDescobertos[id]){
+    S.segredosDescobertos[id]=true;S.descobertas++;gainPrestige(10);gainXP(30);
+    diary("<b>"+esc(S.nome)+"</b> descobriu um lugar secreto: "+s.nome+".");
+    toast("? <b>Lugar descoberto:</b> "+s.nome+" (+10 de prestígio)");
+  }
+  if(s.tipo==="portal"){
+    showSheet('<div class="center"><div style="font-size:3rem">◉</div><h2>'+s.nome+'</h2>'+
+    '<p class="muted">'+s.desc+' Do outro lado fica <b class="gold">'+REGIONS[s.destino].nome+'</b>.</p>'+
+    '<div class="btn-row" style="justify-content:center"><button class="btn primary" data-action="use-portal" data-id="'+id+'">Atravessar o portal</button>'+
+    '<button class="btn ghost" data-action="close-render">Não agora</button></div></div>');
+    return;
+  }
+  if(s.tipo==="ruina"){
+    if(S.segredosLimpos[id]){openSecret(id);return}
+    showSheet('<h2>✦ '+s.nome+'</h2><p>'+s.desc+'</p><p class="muted">No coração das ruínas, um tesouro antigo — '+
+    'e algo que o guarda há muito tempo. Você ouve pedra se mexendo.</p>'+
+    '<div class="btn-row"><button class="btn primary" data-action="ruin-fight" data-id="'+id+'">⚔ Enfrentar o guardião</button>'+
+    '<button class="btn" data-action="ruin-sneak" data-id="'+id+'">Esgueirar-se até o tesouro</button>'+
+    '<button class="btn ghost" data-action="close-render">Recuar</button></div>');
+    return;
+  }
+  startDungeon({nome:s.nome,nivel:s.nivel,secretId:id});
+}
+function startDungeon(opts){
+  dungeonRun={nome:opts.nome,nivel:opts.nivel,camara:1,secretId:opts.secretId||null,exame:!!opts.exame};
+  dungeonChamber();
+}
+function dungeonChamber(){
+  var d=dungeonRun;
+  var idx=Math.min(MONSTERS.length-1,(d.nivel-1)*2+d.camara-1+Math.floor(S.rankIdx/2));
+  var enemy=makeEnemy(MONSTERS[idx],d.nivel+d.camara-1);
+  if(d.exame&&d.camara===3){
+    enemy={nome:"Guardião do Exame da Guilda",ic:"♜",hp:95+S.rankIdx*34,atk:14+S.rankIdx*2,def:4+Math.floor(S.rankIdx/2),
+      xp:120+S.rankIdx*40,ouro:60,cristais:3,sub:"Prova final ao lado da Guilda",
+      frase:"Mostre que merece o próximo rank, aventureiro!"};
+  }
+  startCombat(enemy,{tipo:"dungeon",titulo:d.nome+" · Câmara "+d.camara+" de 3",
+    intro:(d.exame?"A Guilda acompanha você dungeon adentro. Câmara "+d.camara+" de 3: a prova continua."
+      :"Câmara "+d.camara+" de 3. Tochas antigas se acendem sozinhas — e algo se levanta no escuro."),
+    onWin:function(e){
+      S.monstros++;S.ouro+=e.ouro;S.cristais+=e.cristais;gainXP(e.xp);
+      if(d.camara<3){
+        showSheet('<h2>Câmara '+d.camara+' limpa!</h2><p class="muted">+'+e.ouro+' de ouro · +'+e.xp+' XP · +'+e.cristais+' cristal(is). '+
+        'Uma porta de pedra range adiante. Vida atual: '+Math.ceil(S.hp)+' / '+S.maxHp+'.</p>'+
+        '<div class="btn-row"><button class="btn primary" data-action="dungeon-next">Avançar para a câmara '+(d.camara+1)+'</button>'+
+        '<button class="btn ghost" data-action="dungeon-leave">Sair da dungeon</button></div>');
+        renderHUD();
+      }else dungeonComplete(e);
+    },
+    onFlee:function(){dungeonRun=null;toast("Você escapa da dungeon. Ela continua lá, esperando.");renderAll()}});
+}
+function dungeonComplete(e){
+  var d=dungeonRun;dungeonRun=null;
+  if(d.secretId)S.segredosLimpos[d.secretId]=true;
+  var bau=90+d.nivel*45;S.ouro+=bau;gainPrestige(d.exame?12:14);
+  diary("<b>"+esc(S.nome)+"</b> fechou a dungeon "+d.nome+".");
+  if(d.exame){promote("fechou a dungeon do exame ao lado da Guilda");return}
+  showSheet('<div class="center"><div style="font-size:2.6rem">🧰</div><h2>Dungeon fechada!</h2>'+
+  '<p class="muted">O baú da última câmara range ao abrir: <b class="gold">'+bau+' de ouro</b>, cristais e a sensação '+
+  'inegável de que você está virando lenda.</p></div>'+
+  '<div class="kv"><div class="cell"><div class="k">Baú</div><div class="v">+'+bau+' 🪙</div></div>'+
+  '<div class="cell"><div class="k">Prestígio</div><div class="v">+14</div></div>'+
+  '<div class="cell"><div class="k">Cristais</div><div class="v">'+S.cristais+' ◆</div></div></div>'+
+  '<button class="btn primary" data-action="close-render" style="margin-top:14px">Sair vitorioso</button>');
+  renderHUD();
+}
+function promote(como){
+  S.rankIdx++;S.exameAvisado=false;S.maxHp+=10;S.atk+=2;heal(999);S.en=S.maxEn;
+  diary("<b>"+esc(S.nome)+"</b> foi promovido ao rank "+rankName()+" — "+como+".");
+  showSheet('<div class="guild-card"><div class="seal">'+rankName()+'</div>'+
+  '<div class="tag" style="color:#8a6420">Guilda dos Aventureiros · Promoção oficial</div>'+
+  '<h3 style="font-size:1.7rem;margin:6px 0 2px">Rank '+rankName()+'</h3>'+
+  '<p style="margin:2px 0"><b>'+esc(S.nome)+'</b> '+como+'.</p>'+
+  '<p style="margin:8px 0 0;font-style:italic">“'+(rankName()==="SS+"?"SS+. Não há ninguém acima de você, lenda."
+    :rankName()==="SS"?"Rank SS. Os maiores heróis do reino. Só o SS+ está acima — e ele está olhando."
+    :"Um rank de cada vez, aventureiro. O próximo exame já está sendo preparado.")+'” — Marta</p></div>'+
+  '<p class="muted" style="margin-top:14px">Vida restaurada, +10 de vida máxima e +2 de ataque.</p>'+
+  '<button class="btn primary" data-action="close-render">Comemorar</button>');
+  renderHUD();
+}
+function demonFinal(){
+  if(S.demonioDerrotado)return;
+  var aviso=S.rankIdx<5?'<p style="color:var(--red2)"><b>Aviso da Guilda:</b> seu rank é '+rankName()+
+    '. O recomendado para enfrentar Vharok é B ou acima. Você pode tentar — heróis já fizeram mais com menos — mas a Fortaleza do Abismo não perdoa.</p>':"";
+  showSheet('<div class="tag" style="color:var(--red2)">Confronto final</div>'+
+  '<h2>☠ Fortaleza do Abismo</h2><p>Torres de pedra negra, céu vermelho e um trono feito de espadas derretidas. '+
+  'Lá dentro, <b>Vharok, o Lorde Demônio</b>, prepara a destruição de tudo e o domínio sobre o Reino de Aldor. '+
+  'A ameaça atual é de <b class="gold">'+Math.min(100,S.ameaca)+'%</b> — quanto maior, mais forte ele está.</p>'+aviso+
+  '<p class="muted">Leve poções, bênção da capela e o melhor equipamento da forja. Não há fuga depois que a porta se fecha.</p>'+
+  '<div class="btn-row"><button class="btn danger" data-action="demon-fight">☠ Entrar e enfrentar Vharok</button>'+
+  '<button class="btn ghost" data-action="close-render">Preparar-se mais</button></div>');
+}
+function startDemonFight(){
+  var poder=1+S.ameaca/220+S.rankIdx*0.06;
+  var enemy={nome:"Vharok, o Lorde Demônio",ic:"☠",hp:Math.round(230*poder),maxHp:Math.round(230*poder),
+    atk:Math.round(19*poder),def:6,xp:600,ouro:800,cristais:10,
+    sub:"O destruidor de reinos",frase:"Pequeno herói… eu destruirei tudo e dominarei Aldor. Você é só o primeiro a cair."};
+  startCombat(enemy,{tipo:"demonio-final",titulo:"☠ Confronto final — Fortaleza do Abismo",semFuga:true,
+    intro:"As portas da fortaleza se fecham atrás de você. Vharok se levanta do trono de espadas.",
+    onWin:function(){
+      S.demonioDerrotado=true;S.ameaca=0;S.ouro+=800;S.cristais+=10;gainXP(600);gainPrestige(200);
+      Object.keys(S.reputacao).forEach(function(k){gainRep(k,25)});
+      diary("<b>"+esc(S.nome)+"</b> derrotou Vharok, o Lorde Demônio, e salvou o Reino de Aldor.");
+      showSheet('<div class="center"><div style="font-size:3rem">★</div><h2>O Lorde Demônio caiu!</h2>'+
+      '<p>Vharok se desfaz em cinzas e sinos tocam em todos os reinos: elfos, anões, homens-fera, gnomos, orcs e humanos '+
+      'celebram o mesmo nome — <b class="gold">'+esc(S.nome)+'</b>, rank '+rankName()+', salvador de Aldor.</p></div>'+
+      '<div class="kv"><div class="cell"><div class="k">Ouro</div><div class="v">+800</div></div>'+
+      '<div class="cell"><div class="k">XP</div><div class="v">+600</div></div>'+
+      '<div class="cell"><div class="k">Prestígio</div><div class="v">+200</div></div>'+
+      '<div class="cell"><div class="k">Cristais</div><div class="v">+10 ◆</div></div></div>'+
+      '<p class="muted">A jornada continua: ainda há ranks para conquistar, lugares com ? para descobrir e pessoas para rever — '+
+      'todas vão lembrar do que você fez hoje.</p>'+
+      '<button class="btn primary" data-action="close-render">Voltar como lenda</button>');
+      renderHUD();
+    },
+    onLose:function(){
+      S.ameaca=Math.min(100,S.ameaca+15);S.hp=Math.ceil(S.maxHp*0.4);region="pedrafirme";view="aldeia";spot="capela";S.dia++;
+      diary("<b>"+esc(S.nome)+"</b> enfrentou Vharok e sobreviveu por pouco. A ameaça do Lorde Demônio cresce.");
+      showSheet('<h2>Você sobreviveu a Vharok</h2><p>A Guilda te arrastou da Fortaleza do Abismo no último instante. '+
+      'O Lorde Demônio continua lá, mais confiante — a ameaça subiu para <b class="gold">'+Math.min(100,S.ameaca)+'%</b>.</p>'+
+      '<p class="muted">Suba de rank, melhore o equipamento, junte poções e volte. Aldor ainda precisa de você.</p>'+
+      '<button class="btn primary" data-action="close-render">Levantar e se preparar</button>');
+      renderHUD();
+    }});
+}
+/* ================= REINOS / HERÓI ================= */
+function renderKingdoms(){
+  var cards=Object.keys(KINGDOMS).map(function(id){var k=KINGDOMS[id],rep=S.reputacao[id]||0;
+    var reg=Object.keys(REGIONS).filter(function(r){return REGIONS[r].reino===id})[0];
+    var titulo=rep>=75?"Herói do reino":rep>=50?"Nome respeitado":rep>=25?"Conhecido e bem-vindo":rep>0?"Já ouviram falar de você":"Um estranho, por enquanto";
+    return '<div class="panel"><div class="tag">'+k.povo+'</div>'+
+    '<h3 class="display" style="color:var(--gold2);font-size:1.25rem;margin:4px 0">'+k.nome+'</h3>'+
+    '<div style="color:var(--teal2);font-weight:700">'+k.papel+'</div><p class="muted">'+k.desc+'</p>'+
+    '<div class="small muted" style="margin-bottom:5px">Reputação: <b class="gold">'+rep+'</b> · '+titulo+'</div>'+
+    '<div class="meter teal"><i style="width:'+rep+'%"></i></div>'+
+    (S.povo&&PEOPLES[S.povo].reino===k.nome?'<p class="small" style="color:var(--gold2);font-weight:700">Seu povo de origem</p>':"")+
+    '<div class="btn-row" style="margin-top:12px"><button class="btn" data-action="travel" data-id="'+reg+'">Viajar para '+REGIONS[reg].nome+'</button></div></div>'}).join("");
+  $("main").innerHTML='<div class="sec-head" style="margin-top:4px"><h2>Povos e Reinos</h2></div>'+
+  '<p class="muted" style="margin-top:0">Seis povos, seis papéis no mundo: <b>anões</b> forjam as melhores armas e armaduras, '+
+  '<b>elfos</b> guardam a floresta e a cura, <b>homens-fera</b> rastreiam qualquer trilha, <b>gnomos</b> inventam o futuro, '+
+  '<b>orcs</b> constroem o que nunca cai e <b>humanos</b> ligam todos eles. Ajude cada reino para ganhar reputação.</p>'+
+  '<div class="grid g2">'+cards+'</div><div style="height:20px"></div>';
+}
+function renderHero(){
+  var p=PEOPLES[S.povo],c=CLASSES[S.classe],np=nextPrestige();
+  var lembram=NPCS.filter(function(n){return S.memorias[n.id]&&S.memorias[n.id].conheceu});
+  var memHtml=lembram.length?lembram.map(function(n){var m=S.memorias[n.id];
+    return '<div class="npc-row"><div class="npc-av" style="background:'+n.cor+'">'+esc(n.nome.charAt(0))+'</div>'+
+    '<div class="grow"><b>'+esc(n.nome)+'</b><div class="small muted">Conheceu você no dia '+m.conheceu+
+    ' · '+m.conversas+' conversa(s) · '+m.presentes+' presente(s) · '+m.ajudas+' ajuda(s)'+
+    (m.fatos.length?' · guarda '+m.fatos.length+' coisa(s) que você contou':'')+'</div></div>'+
+    '<span class="hearts">'+"♥".repeat(Math.min(5,Math.floor(m.amizade/20)))+'</span></div>'}).join("")
+    :'<p class="muted">Ninguém ainda. Converse com as pessoas da aldeia — elas vão lembrar de você.</p>';
+  $("main").innerHTML='<div class="sec-head" style="margin-top:4px"><h2>'+esc(S.nome)+'</h2>'+
+  '<span class="rank-badge" style="font-size:1.05rem;height:34px;min-width:48px">'+rankName()+'</span></div>'+
+  '<p class="muted" style="margin-top:0">'+p.nome+' de '+p.reino+' · '+c.nome+' · Dia '+S.dia+' da jornada'+
+  (S.demonioDerrotado?' · <b class="gold">Salvador de Aldor</b>':'')+'</p>'+
+  '<div class="kv">'+
+  '<div class="cell"><div class="k">Nível</div><div class="v">'+S.nivel+'</div><div class="small muted">'+S.xp+' / '+xpNext()+' XP</div></div>'+
+  '<div class="cell"><div class="k">Ataque / Defesa</div><div class="v">'+S.atk+' / '+S.def+'</div></div>'+
+  '<div class="cell"><div class="k">Ouro</div><div class="v">'+S.ouro+' 🪙</div></div>'+
+  '<div class="cell"><div class="k">Cristais</div><div class="v">'+S.cristais+' ◆</div></div>'+
+  '<div class="cell"><div class="k">Prestígio</div><div class="v">'+S.prestigio+'</div><div class="small muted">'+(np?"exame do "+RANKS[S.rankIdx+1]+" aos "+np:"topo absoluto")+'</div></div>'+
+  '<div class="cell"><div class="k">Missões</div><div class="v">'+S.missoesFeitas+'</div></div>'+
+  '<div class="cell"><div class="k">Monstros derrotados</div><div class="v">'+S.monstros+'</div></div>'+
+  '<div class="cell"><div class="k">Duelos vencidos</div><div class="v">'+S.duelosVencidos+'</div></div>'+
+  '<div class="cell"><div class="k">Lugares secretos</div><div class="v">'+S.descobertas+' / '+Object.keys(SECRETS).length+'</div></div>'+
+  '<div class="cell"><div class="k">Ameaça de Vharok</div><div class="v">'+(S.demonioDerrotado?"0% ★":Math.min(100,S.ameaca)+"%")+'</div></div></div>'+
+  '<div class="panel" style="margin-top:16px"><h3 class="display" style="color:var(--gold2)">Equipamento e mochila</h3>'+
+  '<p class="muted">⚔ '+WEAPON_TIERS[S.armaTier]+' · 🛡 '+ARMOR_TIERS[S.armaduraTier]+' · 🧪 '+S.pocoes+' poção(ões)'+
+  (S.bencao?' · ✦ bênção da aurora ativa':'')+'</p>'+
+  '<p class="muted small">Presentes: '+GIFTS.map(function(g){return g.ic+" "+g.nome+" ×"+S.presentes[g.id]}).join(" · ")+'</p>'+
+  '<div class="btn-row"><button class="btn" data-action="use-potion-hero" '+(S.pocoes>0&&S.hp<S.maxHp?"":"disabled")+'>🧪 Usar poção (+45 de vida)</button>'+
+  '<button class="btn ghost" data-action="new-hero">Começar um novo herói do zero</button></div></div>'+
+  '<div class="sec-head"><h2>Quem lembra de você</h2><span class="muted">'+lembram.length+' pessoa(s)</span></div>'+
+  '<div class="grid" style="gap:10px">'+memHtml+'</div>'+
+  '<div class="sec-head"><h2>Diário da jornada</h2></div><div class="panel diary">'+
+  (diaryLog.length?diaryLog.map(function(d){return "<p><span class='chip'>Dia "+d.dia+"</span> "+d.html+"</p>"}).join("")
+    :'<p>Nada ainda. A estrada espera.</p>')+'</div><div style="height:20px"></div>';
+}
+/* ================= AÇÕES ================= */
+document.addEventListener("click",function(ev){
+  var el=ev.target.closest("[data-action]");if(!el)return;
+  var a=el.dataset.action,id=el.dataset.id;
+  if(a==="overlay-bg"&&ev.target!==el)return;
+  switch(a){
+    case "sel-people":selPeople=id;{var v=$("hero-name").value,y=window.scrollY;renderCreation(true);$("hero-name").value=v;window.scrollTo(0,y)}break;
+    case "sel-class":selClass=id;{var v2=$("hero-name").value,y2=window.scrollY;renderCreation(true);$("hero-name").value=v2;window.scrollTo(0,y2)}break;
+    case "suggest-name":$("hero-name").value=id;$("hero-name").focus();break;
+    case "start":startGame();break;
+    case "goto":closeSheet();view=id;renderAll();break;
+    case "close-sheet":closeSheet();break;
+    case "close-render":closeSheet();renderAll();break;
+    case "pin-region":
+      if(id===region){view=id==="pedrafirme"?"aldeia":"mapa";renderAll();
+        toast("Você já está em "+REGIONS[id].nome+". Use “Explorar” ou ande pela aldeia.")}
+      else travelTo(id);
+      break;
+    case "pin-secret":openSecret(id);break;
+    case "travel":closeSheet();travelTo(id);break;
+    case "explore":explore();break;
+    case "people-here":peopleHere();break;
+    case "rest-road":S.dia++;heal(Math.round(S.maxHp*0.55));S.en=S.maxEn;
+      if(!S.demonioDerrotado)S.ameaca=Math.min(100,S.ameaca+2);
+      toast("♨ Você acampa sob as estrelas. Dia "+S.dia+" — vida e energia recuperadas.");renderAll();break;
+    case "spot":spot=id;renderAll();
+      setTimeout(function(){var d=$("spot-detail");if(d)d.scrollIntoView({behavior:"smooth",block:"start"})},60);break;
+    case "talk":openDialogue(id);break;
+    /* serviços da aldeia */
+    case "exam":
+      if(S.prestigio<nextPrestige()){toast("Prestígio insuficiente para o exame.");break}
+      showSheet('<h2>⚔ Dungeon do exame</h2><p>A Guilda acompanha você: três câmaras, batalhas de verdade. '+
+      'Fechar a dungeon promove você ao rank <b class="gold">'+RANKS[S.rankIdx+1]+'</b> — prestígio sozinho não promove ninguém.</p>'+
+      '<p class="muted">Vida atual: '+Math.ceil(S.hp)+' / '+S.maxHp+' · Poções: '+S.pocoes+'</p>'+
+      '<div class="btn-row"><button class="btn primary" data-action="exam-start">Entrar na dungeon do exame</button>'+
+      '<button class="btn ghost" data-action="close-render">Preparar-se antes</button></div>');
+      break;
+    case "exam-start":startDungeon({nome:"Dungeon do Exame da Guilda",nivel:2+S.rankIdx,exame:true});break;
+    case "deliver-crystals":{
+      var need=RANK_CRYSTALS[S.rankIdx+1];
+      if(S.prestigio<nextPrestige()){toast("Primeiro alcance o prestígio do exame.");break}
+      if(S.cristais<need){toast("Cristais insuficientes: "+S.cristais+" de "+need+".");break}
+      S.cristais-=need;promote("entregou "+need+" cristais de monstros à Guilda");break}
+    case "rest-inn":
+      if(S.ouro<15){toast("Ouro insuficiente para a pousada.");break}
+      S.ouro-=15;S.dia++;S.hp=S.maxHp;S.en=S.maxEn;
+      if(!S.demonioDerrotado)S.ameaca=Math.min(100,S.ameaca+2);
+      toast("♨ Noite tranquila no Javali Dourado. Dia "+S.dia+" — tudo recuperado.");renderAll();break;
+    case "eat":
+      if(S.ouro<8){toast("Ouro insuficiente.");break}
+      S.ouro-=8;heal(35);toast("🍲 Sopa do dia: +35 de vida.");renderAll();break;
+    case "upgrade-weapon":{var wc=Math.round((60+S.armaTier*70)*(S.povo==="anao"?0.7:1));
+      if(S.ouro<wc)break;S.ouro-=wc;S.armaTier++;S.atk+=3;
+      toast("⚔ Agora você carrega: <b>"+WEAPON_TIERS[S.armaTier]+"</b> (+3 ATQ)");renderAll();break}
+    case "upgrade-armor":{var ac=Math.round((55+S.armaduraTier*65)*(S.povo==="anao"?0.7:1));
+      if(S.ouro<ac)break;S.ouro-=ac;S.armaduraTier++;S.def+=2;
+      toast("🛡 Agora você veste: <b>"+ARMOR_TIERS[S.armaduraTier]+"</b> (+2 DEF)");renderAll();break}
+    case "buy-potion":if(S.ouro>=18){S.ouro-=18;S.pocoes++;toast("🧪 Poção comprada.");renderAll()}break;
+    case "buy-gift":{var g=GIFTS.filter(function(x){return x.id===id})[0];
+      if(S.ouro>=g.preco){S.ouro-=g.preco;S.presentes[id]++;toast(g.ic+" "+g.nome+" na mochila.");renderAll()}break}
+    case "blessing":S.bencao=true;toast("✦ Bênção da aurora ativa no próximo combate (+3 ATQ, +2 DEF).");renderAll();break;
+    case "chapel-heal":heal(20);toast("✦ Silêncio e velas: +20 de vida.");renderAll();break;
+    case "tea":heal(25);toast("☕ Chá da Dona Inês: +25 de vida e um conselho de brinde.");renderAll();break;
+    case "gate-duelist":duelistChallenge(function(){renderAll()});break;
+    case "praca-event":showEvent(function(){renderAll()});break;
+    /* missões */
+    case "refresh-missions":
+      if(S.ouro<5){toast("Ouro insuficiente.");break}
+      S.ouro-=5;missions=genMissions(6);toast("▤ Novos cartazes pregados no mural.");renderAll();break;
+    case "accept-mission":acceptMission(id);break;
+    case "go-mission":if(activeMission)travelTo(activeMission.destino,{missao:true});break;
+    case "abandon-mission":diary("<b>"+esc(S.nome)+"</b> abandonou a missão “"+esc(activeMission.titulo)+"”.");
+      activeMission=null;gainPrestige(-3);toast("Missão abandonada (−3 de prestígio).");renderAll();break;
+    case "finish-mission":finishMission();break;
+    case "demon-final":demonFinal();break;
+    case "demon-fight":startDemonFight();break;
+    /* estrada */
+    case "ambush-fight":{
+      var enemy={nome:"Saqueadores da Estrada",ic:"🗡",hp:56+S.nivel*8+S.rankIdx*10,atk:11+S.rankIdx,def:2,
+        xp:55+S.rankIdx*15,ouro:65,cristais:1,sub:"Três contra um — covardia clássica",
+        frase:"Era só pagar o pedágio, herói!"};
+      startCombat(enemy,{tipo:"saqueador",titulo:"Emboscada na estrada",
+        onWin:function(e){S.ouro+=e.ouro;S.cristais+=1;gainXP(e.xp);gainPrestige(6);
+          diary("<b>"+esc(S.nome)+"</b> derrotou saqueadores na estrada.");
+          showSheet('<h2>Estrada livre!</h2><p>Os saqueadores fogem largando a bolsa do “pedágio”: '+
+          '<b class="gold">+'+e.ouro+' de ouro</b>, +1 cristal e +6 de prestígio.</p>'+
+          '<button class="btn primary" data-action="event-done">Seguir viagem</button>');
+          pendingEventDone=function(){resumeTravel()};renderHUD()},
+        onFlee:function(){toast("Você despista os saqueadores entre as árvores.");resumeTravel()}});
+      break}
+    case "ambush-talk":{
+      var ok=chance(S.classe==="ladino"?0.85:S.povo==="humano"?0.65:0.5);
+      if(ok){gainPrestige(4);
+        showSheet('<h2>Negociação bem-sucedida</h2><p>Você convence o líder de que roubar aventureiros da Guilda '+
+        'é mau negócio — e de que Vharok é um problema maior para todo mundo. Eles somem entre as árvores, pensativos.</p>'+
+        '<button class="btn primary" data-action="event-done">Seguir viagem</button>');
+        pendingEventDone=function(){resumeTravel()};renderHUD()}
+      else showSheet('<h2>Não colou</h2><p>“Bonito discurso. Agora o ouro.” A conversa acabou.</p>'+
+        '<div class="btn-row"><button class="btn danger" data-action="ambush-fight">⚔ Lutar</button>'+
+        '<button class="btn" data-action="ambush-pay">🪙 Pagar 30 de ouro</button></div>');
+      break}
+    case "ambush-pay":
+      if(S.ouro<30){toast("Você não tem 30 de ouro. Eles percebem. Constrangedor.");break}
+      S.ouro-=30;gainPrestige(-2);
+      showSheet('<h2>Pedágio pago</h2><p>“Prazer fazer negócios.” A estrada se abre — e sua bolsa fica mais leve.</p>'+
+      '<button class="btn primary" data-action="event-done">Seguir viagem</button>');
+      pendingEventDone=function(){resumeTravel()};renderHUD();break;
+    case "ambush-flee":
+      if(chance(S.povo==="fera"||S.classe==="ladino"?0.9:0.65)){
+        showSheet('<h2>Fuga limpa!</h2><p>Você some pela mata antes que percebam. O líder grita algo muito feio ao longe.</p>'+
+        '<button class="btn primary" data-action="event-done">Seguir viagem</button>');
+        pendingEventDone=function(){resumeTravel()}}
+      else showSheet('<h2>Cortaram seu caminho!</h2><p>Um saqueador surge na frente. Não há saída além da luta — ou do pedágio.</p>'+
+        '<div class="btn-row"><button class="btn danger" data-action="ambush-fight">⚔ Lutar</button>'+
+        '<button class="btn" data-action="ambush-pay">🪙 Pagar 30 de ouro</button></div>');
+      break;
+    case "demon-minion-fight":{
+      var de={nome:"Servo de Vharok",ic:"☠",hp:70+S.rankIdx*18+S.nivel*5,atk:13+S.rankIdx,def:3,
+        xp:90,ouro:50,cristais:2,sub:"Criatura do Lorde Demônio",frase:"Vharok destruirá tudo!"};
+      startCombat(de,{tipo:"demonio",titulo:"☠ Servo do Lorde Demônio",
+        onWin:function(e){S.ouro+=e.ouro;S.cristais+=2;gainXP(e.xp);gainPrestige(10);
+          S.ameaca=Math.max(0,S.ameaca-6);
+          diary("<b>"+esc(S.nome)+"</b> destruiu um servo de Vharok na estrada.");
+          showSheet('<h2>A criatura se desfaz em cinzas</h2><p>A estrada clareia. +'+e.ouro+' de ouro, +2 cristais, '+
+          '+10 de prestígio — e a ameaça de Vharok recua um pouco.</p>'+
+          '<button class="btn primary" data-action="event-done">Seguir viagem</button>');
+          pendingEventDone=function(){resumeTravel()};renderHUD()},
+        onFlee:function(){S.ameaca=Math.min(100,S.ameaca+3);
+          toast("Você recua. A criatura ri com mil vozes.");resumeTravel()}});
+      break}
+    case "demon-minion-flee":S.ameaca=Math.min(100,S.ameaca+3);
+      showSheet('<h2>Recuo estratégico</h2><p>Você volta pela estrada. Atrás, a risada de mil vozes promete que Vharok '+
+      'não esqueceu de você.</p><button class="btn primary" data-action="event-done">Seguir viagem</button>');
+      pendingEventDone=function(){resumeTravel()};break;
+    case "event-choice":eventChoice(parseInt(id,10));break;
+    case "event-done":{var done=pendingEventDone;pendingEventDone=null;closeSheet();
+      if(done)done();else renderAll();break}
+    /* combate */
+    case "play-card":playCard(id);break;
+    case "combat-potion":
+      if(S.pocoes>0&&combat&&!combat.busy){S.pocoes--;heal(45);
+        combat.log.push("<b>"+esc(S.nome)+"</b> bebe uma poção e recupera <b>45</b> de vida.");
+        combat.floatMe="+45";renderCombat();renderHUD()}
+      break;
+    case "combat-flee":combatFlee();break;
+    case "arena-challenge":duelistChallenge(function(){view="arena";renderAll()},parseInt(id,10));break;
+    case "arena-monster":{
+      var idx=Math.min(MONSTERS.length-1,rnd(0,3)+S.rankIdx);
+      startCombat(makeEnemy(MONSTERS[idx],2+S.rankIdx),{tipo:"monstro",titulo:"Treino na arena",
+        onWin:function(e){lootMonster(e)},
+        onFlee:function(){view="arena";renderAll()}});
+      break}
+    case "duel-accept":startDuel(parseInt(id,10),0,false);break;
+    case "duel-bet":startDuel(parseInt(id,10),dialogue?dialogue.aposta:0,false);break;
+    case "duel-provoke":startDuel(parseInt(id,10),0,true);break;
+    case "duel-talk":{var d=DUELISTS[parseInt(id,10)],done2=dialogue?dialogue.duelDone:null;
+      var m=mem("duelista_"+id);m.conversas=(m.conversas||0)+1;m.conheceu=m.conheceu||S.dia;
+      showSheet('<h2>'+d.nome+'</h2><p>Vocês conversam sobre estradas, ranks e o Lorde Demônio. '+
+      '“Quando Vharok cair, quero estar lá para ver. Se for você quem derrubar ele, pago a sopa para sempre.”</p>'+
+      '<p class="muted">Ele lembra da conversa — e do respeito. O duelo pode esperar.</p>'+
+      '<div class="btn-row"><button class="btn primary" data-action="duel-accept" data-id="'+id+'">⚔ Duelar mesmo assim</button>'+
+      '<button class="btn ghost" data-action="duel-done">Despedir-se</button></div>');
+      dialogue={duelDone:done2};break}
+    case "duel-refuse":{var done3=dialogue?dialogue.duelDone:null;closeSheet();
+      toast("Você recusa com educação. O duelista respeita — desta vez.");
+      if(done3)done3();else renderAll();break}
+    case "duel-done":{var done4=dialogue?dialogue.duelDone:null;closeSheet();dialogue=null;
+      if(done4)done4();else renderAll();break}
+    /* NPC */
+    case "npc-chat":npcAction("chat");break;
+    case "npc-rumor":npcAction("rumor");break;
+    case "npc-help":npcAction("help");break;
+    case "npc-compliment":npcAction("compliment");break;
+    case "npc-gift":npcAction("gift");break;
+    case "npc-memory":npcAction("memory");break;
+    case "npc-duel":npcAction("duel");break;
+    case "npc-give":npcGive(id);break;
+    case "npc-back":openDialogue(dialogue.npc,"Então, "+esc(S.nome)+", onde estávamos?");break;
+    case "npc-tell":npcTell();break;
+    /* segredos */
+    case "discover-secret":discoverSecret(id);break;
+    case "use-portal":{var s=SECRETS[id];closeSheet();
+      travelTo(s.destino,{portal:true,semEncontro:true});break}
+    case "ruin-fight":{var rs=SECRETS[id];
+      var ge=makeEnemy(MONSTERS[Math.min(MONSTERS.length-1,3+rs.nivel)],rs.nivel+1);
+      ge.nome="Guardião de "+rs.nome;
+      startCombat(ge,{tipo:"ruina",titulo:rs.nome,
+        onWin:function(e){S.segredosLimpos[id]=true;var ouro=110+rs.nivel*40;
+          S.ouro+=ouro;S.cristais+=2;gainXP(70);gainPrestige(12);S.monstros++;
+          diary("<b>"+esc(S.nome)+"</b> venceu o guardião de "+rs.nome+" e tomou o tesouro.");
+          showSheet('<h2>✦ Tesouro das ruínas!</h2><p>O guardião volta a ser pedra. No altar: '+
+          '<b class="gold">'+ouro+' de ouro</b>, 2 cristais e +12 de prestígio.</p>'+
+          '<button class="btn primary" data-action="close-render">Guardar o tesouro</button>');renderHUD()},
+        onFlee:function(){renderAll()}});
+      break}
+    case "ruin-sneak":{var rs2=SECRETS[id];
+      if(chance(S.classe==="ladino"||S.povo==="fera"?0.8:0.5)){
+        S.segredosLimpos[id]=true;var ouro2=80+rs2.nivel*30;S.ouro+=ouro2;gainXP(40);gainPrestige(6);
+        showSheet('<h2>Silêncio perfeito</h2><p>Você desliza pelas sombras, pega <b class="gold">'+ouro2+
+        ' de ouro</b> e sai antes que o guardião acorde. Ele ronca. Pedra ronca, aparentemente.</p>'+
+        '<button class="btn primary" data-action="close-render">Sair de fininho</button>');renderHUD()}
+      else showSheet('<h2>Uma pedra range sob seu pé…</h2><p>O guardião acorda. E ele não gosta de visitas.</p>'+
+        '<div class="btn-row"><button class="btn danger" data-action="ruin-fight" data-id="'+id+'">⚔ Lutar</button>'+
+        '<button class="btn ghost" data-action="close-render">Correr</button></div>');
+      break}
+    case "dungeon-next":if(dungeonRun){dungeonRun.camara++;dungeonChamber()}break;
+    case "dungeon-leave":dungeonRun=null;closeSheet();renderAll();
+      toast("Você sai da dungeon com o que já conquistou.");break;
+    /* herói */
+    case "use-potion-hero":if(S.pocoes>0){S.pocoes--;heal(45);toast("🧪 +45 de vida.");renderAll()}break;
+    case "new-hero":
+      showSheet('<h2>Começar do zero?</h2><p class="muted">Um novo herói, um novo registro na Guilda, rank F outra vez. '+
+      'A jornada atual de '+esc(S.nome)+' termina aqui.</p>'+
+      '<div class="btn-row"><button class="btn danger" data-action="confirm-new-hero">Sim, novo herói</button>'+
+      '<button class="btn ghost" data-action="close-render">Continuar esta jornada</button></div>');
+      break;
+    case "confirm-new-hero":
+      S=null;activeMission=null;missions=[];diaryLog=[];region="pedrafirme";spot="praca";view="aldeia";
+      closeSheet();renderCreation();window.scrollTo(0,0);break;
+  }
+});
+document.addEventListener("keydown",function(ev){
+  if(ev.key==="Enter"&&ev.target.id==="hero-name"){ev.preventDefault();startGame()}
+  if(ev.key==="Enter"&&ev.target.id==="tell-input"){ev.preventDefault();npcTell()}
+});
+renderCreation();
+</script>
+</body>
+</html>
