@@ -11,21 +11,21 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#14100c; --bg2:#1d1710; --panel:#241b12; --panel2:#2e2216;
-  --ink:#f2e6cf; --muted:#c9b48d; --faint:#9b8663;
+  --bg:#241c12; --bg2:#2e2417; --panel:#372a1a; --panel2:#41321f;
+  --ink:#f7ecd2; --muted:#ddc99e; --faint:#b39a6e;
   --gold:#d9a441; --gold2:#f0c66a; --red:#b3402e; --red2:#d95f43;
   --teal:#2e7d74; --teal2:#45b3a4; --purple:#7a5aa6; --green:#6f9a4a;
-  --parch:#e8d5a8; --parch2:#d9bf85; --parch-ink:#3a2a16;
-  --line:#4a3820; --shadow:0 18px 44px rgba(0,0,0,.5);
+  --parch:#f4e6ba; --parch2:#e9d29c; --parch-ink:#4a3418;
+  --line:#6b543a; --shadow:0 10px 26px rgba(0,0,0,.35);
   --bottom-pad:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;scroll-padding-top:12px}
 body{margin:0;background:
-  radial-gradient(1100px 520px at 50% -120px,rgba(217,164,65,.16),transparent 60%),
-  radial-gradient(800px 500px at 110% 30%,rgba(46,125,116,.12),transparent 60%),
+  radial-gradient(1100px 520px at 50% -120px,rgba(217,164,65,.12),transparent 60%),
+  radial-gradient(800px 500px at 110% 30%,rgba(46,125,116,.09),transparent 60%),
   linear-gradient(180deg,var(--bg2),var(--bg) 340px);
-  color:var(--ink);font-family:Alegreya,Georgia,serif;font-size:17px;line-height:1.5;
+  color:var(--ink);font-family:Alegreya,Georgia,serif;font-size:18px;line-height:1.65;
   padding-bottom:calc(96px + var(--bottom-pad));}
 h1,h2,h3,.display{font-family:Cinzel,Georgia,serif;line-height:1.15;margin:0}
 button,input,select{font:inherit}
@@ -34,9 +34,20 @@ button{min-height:42px;cursor:pointer}
 .muted{color:var(--muted)} .small{font-size:.9rem} .center{text-align:center}
 .gold{color:var(--gold2)}
 /* ---------- HUD ---------- */
-.hud{position:sticky;top:0;z-index:40;background:linear-gradient(180deg,rgba(20,15,9,.97),rgba(20,15,9,.92));
+/* No celular o HUD rola junto com a página (nunca cobre o texto);
+   no desktop ele continua fixo no topo, mais compacto. */
+.hud{position:sticky;top:0;z-index:40;background:linear-gradient(180deg,rgba(38,29,17,.97),rgba(38,29,17,.92));
   border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
 .hud-in{max-width:1160px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+@media(max-width:820px){
+  .hud{position:static}
+  .hud-in{padding:10px 14px;gap:10px}
+  .avatar{width:38px;height:38px;flex-basis:38px;font-size:1rem}
+  .hud-name{max-width:170px;font-size:.95rem}
+  .hud-bars{flex-basis:100%;min-width:0}
+  .hud-res{gap:6px}
+  .res{padding:4px 9px;font-size:.85rem}
+}
 .hud-hero{display:flex;align-items:center;gap:10px;min-width:0}
 .avatar{width:44px;height:44px;flex:0 0 44px;border-radius:50%;display:grid;place-items:center;
   font-family:Cinzel,serif;font-weight:900;font-size:1.15rem;color:#1c1308;
@@ -47,13 +58,13 @@ button{min-height:42px;cursor:pointer}
 .rank-badge{display:inline-grid;place-items:center;min-width:34px;height:26px;padding:0 7px;border-radius:6px;
   background:linear-gradient(180deg,#3a2a14,#241a0d);border:1px solid var(--gold);color:var(--gold2);
   font-family:Cinzel,serif;font-weight:900;font-size:.86rem;vertical-align:middle}
-.hud-bars{flex:1 1 220px;min-width:180px;display:grid;gap:4px}
-.bar{height:13px;border-radius:8px;background:#120d08;border:1px solid var(--line);overflow:hidden;position:relative}
+.hud-bars{flex:1 1 220px;min-width:180px;display:grid;gap:6px}
+.bar{height:17px;border-radius:9px;background:#171008;border:1px solid var(--line);overflow:hidden;position:relative}
 .bar>i{display:block;height:100%;border-radius:8px;transition:width .5s ease}
 .bar.hp>i{background:linear-gradient(90deg,#8c2b1d,var(--red2))}
 .bar.en>i{background:linear-gradient(90deg,#1f5a52,var(--teal2))}
 .bar.xp{height:8px}.bar.xp>i{background:linear-gradient(90deg,#8a6420,var(--gold2))}
-.bar span{position:absolute;inset:0;display:grid;place-items:center;font-size:.68rem;font-weight:700;letter-spacing:.04em;color:#fff;text-shadow:0 1px 3px #000}
+.bar span{position:absolute;inset:0;display:grid;place-items:center;font-size:.75rem;font-weight:700;letter-spacing:.04em;color:#fff;text-shadow:0 1px 3px #000}
 .hud-res{display:flex;gap:8px;flex-wrap:wrap}
 .res{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px 11px;font-size:.92rem;white-space:nowrap}
 .res b{color:var(--gold2)}
@@ -68,14 +79,14 @@ button{min-height:42px;cursor:pointer}
 .nav button.on .ic{color:var(--gold2)}
 .nav button .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red2);margin-left:4px;vertical-align:2px}
 /* ---------- Generic ---------- */
-main{padding-top:18px}
+main{padding-top:22px}
 .panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
-  border-radius:16px;padding:20px;box-shadow:var(--shadow)}
-.grid{display:grid;gap:14px}
+  border-radius:16px;padding:24px;box-shadow:var(--shadow)}
+.grid{display:grid;gap:20px}
 .g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)}
 @media(max-width:820px){.g3{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.g2,.g3{grid-template-columns:1fr}}
-.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:26px 0 12px}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:38px 0 16px}
 .sec-head h2{font-size:1.45rem;color:var(--gold2)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;
   border:1px solid var(--gold);background:linear-gradient(180deg,#3d2c13,#2a1e0e);color:var(--gold2);
@@ -96,7 +107,8 @@ main{padding-top:18px}
 .meter>i{display:block;height:100%;background:linear-gradient(90deg,#8a6420,var(--gold2));transition:width .5s}
 .meter.teal>i{background:linear-gradient(90deg,#1f5a52,var(--teal2))}
 .meter.rose>i{background:linear-gradient(90deg,#8c2b4d,#e06a93)}
-.toast-wrap{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:200;display:grid;gap:8px;width:min(480px,92vw)}
+/* Toasts aparecem embaixo, acima da navegação — nunca por cima do HUD/texto */
+.toast-wrap{position:fixed;bottom:calc(88px + var(--bottom-pad));left:50%;transform:translateX(-50%);z-index:200;display:grid;gap:8px;width:min(480px,92vw)}
 .toast{background:linear-gradient(180deg,#33260f,#241a0b);border:1px solid var(--gold);color:var(--ink);
   border-radius:12px;padding:11px 16px;box-shadow:var(--shadow);text-align:center;font-weight:700;
   animation:toastIn .3s ease}
@@ -131,11 +143,12 @@ main{padding-top:18px}
   radial-gradient(260px 160px at 90% 100%,rgba(150,105,40,.3),transparent 70%),
   linear-gradient(160deg,var(--parch),var(--parch2));
   color:var(--parch-ink);border-radius:14px;padding:20px;border:1px solid #a8843f;box-shadow:var(--shadow);position:relative}
-.guild-card h3{color:#5c3d12}
+.guild-card h3{color:#5c3d12;padding-right:72px}
 .seal{position:absolute;right:16px;top:14px;width:64px;height:64px;border-radius:50%;
   background:radial-gradient(circle at 35% 30%,#d95f43,#8c2b1d 70%);color:#ffe9d9;display:grid;place-items:center;
   font-family:Cinzel,serif;font-weight:900;font-size:1.5rem;border:3px double rgba(255,233,217,.7);
   transform:rotate(10deg);box-shadow:0 6px 16px rgba(0,0,0,.35)}
+@media(max-width:560px){.seal{width:52px;height:52px;font-size:1.2rem}.guild-card h3{padding-right:60px}}
 /* ---------- Map ---------- */
 .map{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);
   aspect-ratio:16/10;min-height:340px;background:#0e0a06}
@@ -191,9 +204,9 @@ main{padding-top:18px}
 .poster::before{content:"";position:absolute;top:8px;left:50%;transform:translateX(-50%);
   width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8a8a8a,#3d3d3d);
   box-shadow:0 3px 6px rgba(0,0,0,.5)}
-.poster .tag{display:block;padding-right:54px}
-.poster h3{color:#54380f;font-size:1.14rem;margin-top:8px}
-.poster p{margin:7px 0;color:#5c4520;font-size:.96rem}
+.poster .tag{display:block;padding-right:64px;line-height:1.4}
+.poster h3{color:#54380f;font-size:1.2rem;margin-top:10px;padding-right:60px;line-height:1.3}
+.poster p{margin:9px 0;color:#5c4520;font-size:1rem;line-height:1.6}
 .poster .rew{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
 .poster .rew span{background:rgba(92,61,18,.14);border:1px solid rgba(92,61,18,.45);border-radius:999px;
   padding:2px 10px;font-size:.85rem;font-weight:700;color:#54380f}
@@ -222,31 +235,33 @@ main{padding-top:18px}
   filter:drop-shadow(0 4px 6px rgba(0,0,0,.7));transition:left .3s linear}
 .travel-flag{position:absolute;bottom:30px;right:4%;font-size:1.5rem}
 /* ---------- Combat ---------- */
-.arena{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);margin:12px 0;
-  background:radial-gradient(600px 260px at 50% -60px,rgba(217,164,65,.28),transparent 65%),
-  linear-gradient(180deg,#33241a,#1c130c 70%)}
+.arena{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);margin:16px 0;
+  background:radial-gradient(600px 260px at 50% -60px,rgba(217,164,65,.22),transparent 65%),
+  linear-gradient(180deg,#453423,#261a10 70%)}
 .arena-floor{position:absolute;left:8%;right:8%;bottom:16px;height:44px;border-radius:50%;
   background:radial-gradient(ellipse at center,rgba(217,164,65,.3),transparent 70%)}
-.fighters{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:8px;padding:26px 16px 30px}
+.fighters{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:10px;padding:28px 18px 32px}
 .fighter{text-align:center;min-width:0}
 .fighter .fig{width:104px;height:104px;margin:0 auto;border-radius:50%;display:grid;place-items:center;
-  font-size:3.1rem;background:radial-gradient(circle at 35% 28%,#4a3820,#241a0d 75%);
+  font-size:3.1rem;background:radial-gradient(circle at 35% 28%,#5a4630,#2e2113 75%);
   border:3px solid var(--line);box-shadow:0 14px 30px rgba(0,0,0,.55);position:relative}
 .fighter.me .fig{border-color:var(--teal2)}
 .fighter.foe .fig{border-color:var(--red2)}
 .fighter.turn .fig{box-shadow:0 0 0 4px rgba(240,198,106,.5),0 14px 30px rgba(0,0,0,.55)}
 .fighter.low .fig{animation:lowPulse 1s ease-in-out infinite}
 @keyframes lowPulse{0%,100%{box-shadow:0 0 0 0 rgba(217,95,67,.0)}50%{box-shadow:0 0 0 9px rgba(217,95,67,.45)}}
-.fighter .fname{font-family:Cinzel,serif;font-weight:700;margin-top:9px;font-size:1rem;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fighter .fsub{font-size:.83rem;color:var(--muted)}
-.fighter .bar{margin-top:7px}
+/* Nome do lutador sempre completo, em até 2 linhas — nunca cortado com "..." */
+.fighter .fname{font-family:Cinzel,serif;font-weight:700;margin-top:10px;font-size:.98rem;
+  line-height:1.25;min-height:2.5em;overflow-wrap:break-word;hyphens:auto}
+.fighter .fsub{font-size:.85rem;color:var(--muted);line-height:1.4;overflow-wrap:break-word}
+.fighter .bar{margin-top:8px}
 .vs{font-family:Cinzel,serif;font-weight:900;font-size:1.7rem;color:var(--gold2);
   width:62px;height:62px;border-radius:50%;display:grid;place-items:center;align-self:center;
   background:radial-gradient(circle at 35% 30%,#7c2a1c,#47150c);border:2px solid var(--gold);
   box-shadow:0 10px 24px rgba(0,0,0,.6)}
-@media(max-width:560px){.fighter .fig{width:80px;height:80px;font-size:2.4rem}.vs{width:48px;height:48px;font-size:1.25rem}
-  .fighters{padding:20px 10px 24px}}
+@media(max-width:560px){.fighter .fig{width:72px;height:72px;font-size:2.2rem}.vs{width:40px;height:40px;font-size:1.1rem}
+  .fighters{padding:22px 8px 26px;gap:6px}.fighter .fname{font-size:.88rem;min-height:2.2em}
+  .fighter .fsub{font-size:.78rem}}
 .shake{animation:shake .45s ease}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}45%{transform:translateX(8px)}70%{transform:translateX(-5px)}}
 .lunge-r{animation:lungeR .45s ease}.lunge-l{animation:lungeL .45s ease}
@@ -256,23 +271,23 @@ main{padding-top:18px}
   color:#ffb59d;text-shadow:0 2px 8px #000;animation:floatUp 1s ease forwards;pointer-events:none}
 .dmg-float.heal{color:#a8e6a1}
 @keyframes floatUp{to{transform:translateY(-42px);opacity:0}}
-.hand{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.hand{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
 @media(max-width:640px){.hand{grid-template-columns:1fr 1fr}}
-.pcard{text-align:left;border-radius:14px;padding:12px;color:var(--ink);position:relative;min-height:128px;
-  border:2px solid var(--line);background:linear-gradient(180deg,#33261a,#211810);width:100%}
+.pcard{text-align:left;border-radius:14px;padding:14px;color:var(--ink);position:relative;min-height:140px;
+  border:2px solid var(--line);background:linear-gradient(180deg,#3d2e1e,#2a1e11);width:100%}
 .pcard:hover:not(:disabled){border-color:var(--gold);transform:translateY(-3px)}
 .pcard:disabled{opacity:.42;cursor:not-allowed}
 .pcard .pc-ic{font-size:1.6rem}
-.pcard h4{margin:5px 0 3px;font-family:Cinzel,serif;font-size:.98rem;color:var(--gold2)}
-.pcard p{margin:0;font-size:.85rem;color:var(--muted);line-height:1.35}
+.pcard h4{margin:6px 0 4px;font-family:Cinzel,serif;font-size:1rem;color:var(--gold2);line-height:1.25;overflow-wrap:break-word}
+.pcard p{margin:0;font-size:.9rem;color:var(--muted);line-height:1.45}
 .pcard .cost{position:absolute;top:9px;right:9px;width:30px;height:30px;border-radius:50%;
   background:radial-gradient(circle at 35% 30%,#7fe0d0,#1f5a52);color:#06231f;font-weight:900;
   display:grid;place-items:center;font-size:.92rem;border:2px solid rgba(255,255,255,.4)}
 .pcard.atk{border-top:5px solid var(--red2)} .pcard.skill{border-top:5px solid var(--gold)}
 .pcard.def{border-top:5px solid var(--teal2)} .pcard.spec{border-top:5px solid var(--purple)}
-.combat-log{background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12px;
-  padding:11px 14px;max-height:132px;overflow-y:auto;font-size:.95rem}
-.combat-log p{margin:3px 0;color:var(--muted)}
+.combat-log{background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:12px;
+  padding:13px 15px;max-height:170px;overflow-y:auto;font-size:.98rem;line-height:1.55}
+.combat-log p{margin:5px 0;color:var(--muted)}
 .combat-log p b{color:var(--ink)}
 /* dialogue */
 .bubble{background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}
@@ -306,6 +321,23 @@ main{padding-top:18px}
 .shop-row .grow{flex:1;min-width:170px}
 .stars{font-size:1.5rem;letter-spacing:4px;color:var(--gold2)}
 .hidden{display:none!important}
+/* ---------- Ajustes finos de celular (390px) ---------- */
+@media(max-width:560px){
+  .panel{padding:20px 18px}
+  .sheet{padding:20px 18px}
+  .spot-grid,.pick-grid{gap:14px}
+  .sec-head h2{font-size:1.3rem}
+  .sec-head{margin:32px 0 14px}
+  .npc-row{flex-wrap:wrap}
+  .npc-row .btn{margin-left:auto}
+  .shop-row .grow{min-width:140px}
+  .btn-row{gap:12px}
+  .hero-cap p{font-size:1rem}
+  .poster{padding:20px 18px 16px}
+  .kv{gap:12px}
+  .rank-ladder{gap:6px}
+  .map .pin .lbl{max-width:110px;overflow:hidden;text-overflow:ellipsis}
+}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -939,7 +971,7 @@ function resolveMissionArrival(){
   }
   var enemy;
   if(m.tipo==="demonio"){
-    enemy={nome:"Cultista de Vharok",ic:"☠",hp:64+S.rankIdx*22+S.nivel*6,atk:12+S.rankIdx*2,def:3,
+    enemy={nome:"Cultista de Vharok",ic:"☠",hp:64+S.rankIdx*22+S.nivel*6,maxHp:64+S.rankIdx*22+S.nivel*6,atk:12+S.rankIdx*2,def:3,
       xp:m.xp,ouro:40,cristais:2,cor:"#8c2b1d",frase:"Vharok destruirá tudo! O reino cairá de joelhos!"};
   }else{
     var idx=Math.min(MONSTERS.length-1,Math.max(0,(r.nivel-1)*2+m.rankReq+rnd(0,1)));
@@ -1109,6 +1141,9 @@ function powerCards(){
 }
 function startCombat(enemy,opts){
   opts=opts||{};
+  /* Segurança: todo inimigo precisa ter HP máximo; se algum for criado
+     sem maxHp, o máximo passa a ser a vida inicial (nunca "undefined"). */
+  if(!enemy.maxHp)enemy.maxHp=enemy.hp;
   combat={enemy:enemy,tipo:opts.tipo||"monstro",titulo:opts.titulo||"Combate",
     onWin:opts.onWin||function(){lootMonster(enemy)},
     onLose:opts.onLose||null,onFlee:opts.onFlee||null,
@@ -1134,10 +1169,10 @@ function renderCombat(){
       '<div class="bar en" style="margin-top:5px"><i style="width:'+(S.en/S.maxEn*100)+'%"></i><span>Energia '+Math.floor(S.en)+'</span></div>'+
       '<div class="fsub" style="margin-top:5px">ATQ '+(S.atk+(S.bencao?3:0))+' · DEF '+(S.def+(S.bencao?2:0))+(S.bencao?" · ✦ abençoado":"")+'</div></div>'+
     '<div class="vs">VS</div>'+
-    '<div class="fighter foe '+(combat.turno==="inimigo"?"turn":"")+(e.hp<e.maxHp*0.28?" low":"")+'" id="fig-foe">'+
+    '<div class="fighter foe '+(combat.turno==="inimigo"?"turn":"")+((e.hp<(e.maxHp||e.hp)*0.28)?" low":"")+'" id="fig-foe">'+
       '<div class="fig">'+e.ic+(combat.floatFoe?'<span class="dmg-float">'+combat.floatFoe+'</span>':"")+'</div>'+
       '<div class="fname">'+esc(e.nome)+'</div><div class="fsub">'+(e.sub||"Ameaça da estrada")+'</div>'+
-      '<div class="bar hp"><i style="width:'+Math.max(0,e.hp/e.maxHp*100)+'%"></i><span>'+Math.max(0,Math.ceil(e.hp))+' / '+e.maxHp+'</span></div>'+
+      '<div class="bar hp"><i style="width:'+Math.max(0,e.hp/(e.maxHp||e.hp)*100)+'%"></i><span>'+Math.max(0,Math.ceil(e.hp))+' / '+(e.maxHp||e.hp)+'</span></div>'+
       '<div class="fsub" style="margin-top:5px">ATQ '+e.atk+' · DEF '+e.def+'</div></div>'+
   '</div></div>'+
   '<div class="combat-log" id="combat-log">'+combat.log.slice(-6).map(function(l){return "<p>"+l+"</p>"}).join("")+'</div>'+
@@ -1420,7 +1455,7 @@ function npcAction(kind){
     '<button class="btn ghost" data-action="npc-back" style="margin-top:12px">Voltar</button>');
   }
   else if(kind==="duel"){
-    var enemy={nome:n.nome.split(",")[0],ic:"⚔",hp:52+S.nivel*7,atk:9+Math.floor(S.nivel*1.2),def:2,
+    var enemy={nome:n.nome.split(",")[0],ic:"⚔",hp:52+S.nivel*7,maxHp:52+S.nivel*7,atk:9+Math.floor(S.nivel*1.2),def:2,
       xp:35,ouro:0,cristais:0,sub:PEOPLES[n.povo].nome+" · "+n.papel,
       frase:"Um duelo amistoso, "+S.nome+". Sem rancor, só treino!"};
     startCombat(enemy,{tipo:"npc-duelo",titulo:"Duelo amistoso com "+first,
@@ -1506,7 +1541,7 @@ function dungeonChamber(){
   var idx=Math.min(MONSTERS.length-1,(d.nivel-1)*2+d.camara-1+Math.floor(S.rankIdx/2));
   var enemy=makeEnemy(MONSTERS[idx],d.nivel+d.camara-1);
   if(d.exame&&d.camara===3){
-    enemy={nome:"Guardião do Exame da Guilda",ic:"♜",hp:95+S.rankIdx*34,atk:14+S.rankIdx*2,def:4+Math.floor(S.rankIdx/2),
+    enemy={nome:"Guardião do Exame da Guilda",ic:"♜",hp:95+S.rankIdx*34,maxHp:95+S.rankIdx*34,atk:14+S.rankIdx*2,def:4+Math.floor(S.rankIdx/2),
       xp:120+S.rankIdx*40,ouro:60,cristais:3,sub:"Prova final ao lado da Guilda",
       frase:"Mostre que merece o próximo rank, aventureiro!"};
   }
@@ -1732,7 +1767,7 @@ document.addEventListener("click",function(ev){
     case "demon-fight":startDemonFight();break;
     /* estrada */
     case "ambush-fight":{
-      var enemy={nome:"Saqueadores da Estrada",ic:"🗡",hp:56+S.nivel*8+S.rankIdx*10,atk:11+S.rankIdx,def:2,
+      var enemy={nome:"Saqueadores da Estrada",ic:"🗡",hp:56+S.nivel*8+S.rankIdx*10,maxHp:56+S.nivel*8+S.rankIdx*10,atk:11+S.rankIdx,def:2,
         xp:55+S.rankIdx*15,ouro:65,cristais:1,sub:"Três contra um — covardia clássica",
         frase:"Era só pagar o pedágio, herói!"};
       startCombat(enemy,{tipo:"saqueador",titulo:"Emboscada na estrada",
@@ -1771,7 +1806,7 @@ document.addEventListener("click",function(ev){
         '<button class="btn" data-action="ambush-pay">🪙 Pagar 30 de ouro</button></div>');
       break;
     case "demon-minion-fight":{
-      var de={nome:"Servo de Vharok",ic:"☠",hp:70+S.rankIdx*18+S.nivel*5,atk:13+S.rankIdx,def:3,
+      var de={nome:"Servo de Vharok",ic:"☠",hp:70+S.rankIdx*18+S.nivel*5,maxHp:70+S.rankIdx*18+S.nivel*5,atk:13+S.rankIdx,def:3,
         xp:90,ouro:50,cristais:2,sub:"Criatura do Lorde Demônio",frase:"Vharok destruirá tudo!"};
       startCombat(de,{tipo:"demonio",titulo:"☠ Servo do Lorde Demônio",
         onWin:function(e){S.ouro+=e.ouro;S.cristais+=2;gainXP(e.xp);gainPrestige(10);
